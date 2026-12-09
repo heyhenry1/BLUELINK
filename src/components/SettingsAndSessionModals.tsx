@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { EMAIL_TEMPLATES, useCrm } from '../app/store';
 import { plainTextToHtml } from '../utils/emailUtils';
-import { plainTextToHtml } from '../utils/emailUtils';
 import { playDtmf } from '../services/dtmf';
 import { AdvancedWorkspaceSettings } from './AdvancedWorkspaceSettings';
 import { playAlertTone } from '../services/alertSounds';
@@ -23,7 +22,7 @@ import { Modal } from './Modal';
 import { Segmented } from '../ui';
 
 const PANELS_KEY = storageKey('leads-panels');
-const DEFAULT_PANEL_WIDTHS: [number, number] = [460, 460];
+const DEFAULT_PANEL_WIDTHS: [number, number] = [380, 400];
 const BACKUP_KIND = 'studiophone-r32-clean-backup';
 
 interface CrmBackupPayload {
@@ -114,6 +113,7 @@ export function SettingsAndSessionModals() {
   } = useCrm();
 
   const [editingMailboxId, setEditingMailboxId] = useState<string | null>(null);
+  const [settingsSection, setSettingsSection] = useState<'display' | 'layout' | 'alerts' | 'data'>('display');
   const [panelWidths, setPanelWidths] = useState<[number, number]>(readStoredPanelWidths);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [pendingBackup, setPendingBackup] = useState<CrmBackupPayload | null>(null);
@@ -140,7 +140,7 @@ export function SettingsAndSessionModals() {
       // ignore
     }
     window.dispatchEvent(new CustomEvent('crm:panels-reset'));
-    showToast('Panel widths reset to 460px defaults');
+    showToast('Panel widths reset to 380px / 400px defaults');
   };
 
   const handleDownloadBackup = () => {
@@ -219,7 +219,7 @@ export function SettingsAndSessionModals() {
         open={activeModal === 'settings'}
         title="Workspace settings"
         subtitle="View scale, panel widths, alerts, shortcuts and backup"
-        widthClass="max-w-[660px]"
+        widthClass="max-w-[880px]"
         onClose={closeSettings}
         footer={
           <button type="button" className="btn btn-primary" onClick={closeSettings}>
@@ -227,327 +227,372 @@ export function SettingsAndSessionModals() {
           </button>
         }
       >
-        <div className="settings-list">
-          {/* View & Text Scale */}
-          <div className="setting-row">
-            <div>
-              <strong>Row density</strong>
-              <span>Spacing in grids and lead lists</span>
-            </div>
-            <Segmented
-              label="Row density"
-              value={settings.displayScale}
-              onChange={(v) => updateSettings({ displayScale: v as typeof settings.displayScale })}
-              items={[
-                { id: 'compact', label: 'Compact' },
-                { id: 'normal', label: 'Normal' },
-                { id: 'comfortable', label: 'Comfortable' },
-              ]}
-            />
-          </div>
-
-          <div className="setting-row"><div><strong>Font size</strong><span>0.5px per step</span></div><div className="flex items-center gap-2"><button className="icon-btn" aria-label="Smaller text" onClick={()=>updateSettings({fontOffset: Math.max(-2,settings.fontOffset-.5),textSize:'standard'})}><Minus /></button><span className="num">{13.5+settings.fontOffset}px</span><button className="icon-btn" aria-label="Larger text" onClick={()=>updateSettings({fontOffset: Math.min(5,settings.fontOffset+.5),textSize:'standard'})}><Plus /></button></div></div>
-          <details className="settings-detail"><summary>Appearance colors and spacing</summary>
-            {([['topbarColor','Topbar','#172335'],['accentColor','Accent','#1C1F24'],['backgroundColor','Background','#F4F5F7'],['panelColor','Panels','#FFFFFF'],['dividerColor','Dividers','#E6E8EB']] as const).map(([key,label,initial])=><ColorSetting key={key} label={label} value={settings[key]} onChange={value=>updateSettings({[key]:value})} onReset={()=>updateSettings({[key]:initial})} />)}
-            <div className="setting-row"><div><strong>Panel gap</strong><span>{settings.panelGap}px</span></div><input aria-label="Panel gap" type="range" min={0} max={16} value={settings.panelGap} onChange={e=>updateSettings({panelGap:Number(e.target.value)})}/></div>
-            <div className="setting-row"><div><strong>Panel radius</strong><span>{settings.cornerRadius}px</span></div><input aria-label="Panel radius" type="range" min={0} max={20} value={settings.cornerRadius} onChange={e=>updateSettings({cornerRadius:Number(e.target.value)})}/></div>
-            <button className="link" onClick={()=>updateSettings({topbarColor:'#172335',accentColor:'#2563EB',backgroundColor:'#F4F5F7',panelColor:'#FFFFFF',dividerColor:'#E8EBEF',fontOffset:1,fontWeightOffset:0,leadRowHeight:84,commRowHeight:84,emailRowHeight:54,campaignRowHeight:42,buttonRadius:8,animationSpeed:100,panelGap:6,cornerRadius:10})}>Restore appearance defaults</button>
-          </details>
-          <div className="setting-row"><div><strong>Dialpad tones</strong><span>Local DTMF audio only</span></div><label><input type="checkbox" checked={settings.dtmfEnabled} onChange={e=>updateSettings({dtmfEnabled:e.target.checked})}/> Enabled</label><button className="link" onClick={()=>playDtmf('5',settings.soundVolume)}>Preview</button></div>
-          <AdvancedWorkspaceSettings panelWidths={panelWidths} onLoadWidths={widths=>{setPanelWidths(widths);try{localStorage.setItem(PANELS_KEY,JSON.stringify(widths));}catch{/* storage unavailable */}window.dispatchEvent(new CustomEvent('crm:panels-load',{detail:widths}));}} />
-          <details className="settings-detail"><summary>Custom variables</summary><CustomVariables /></details>
-          <div className="setting-row">
-            <div><strong>AI assistant</strong><span>Off by default. Live AI service required; no automatic canned replies.</span></div>
-            <Segmented label="AI assistant" value={settings.aiAssistantEnabled ? 'on' : 'off'} onChange={(v) => updateSettings({ aiAssistantEnabled: v === 'on' })} items={[{ id: 'off', label: 'Off' }, { id: 'on', label: 'On' }]} />
-          </div>
-
-          <div className="setting-row setting-row-stack">
-            <div className="flex w-full items-center justify-between gap-3">
-              <div>
-                <label htmlFor="workspace-zoom">
-                  <strong>Display scale</strong>
-                </label>
-                <span>Keyboard shortcuts: Ctrl + / Ctrl - / Ctrl 0</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  className="icon-btn icon-btn-sm"
-                  aria-label="Decrease scale"
-                  onClick={() =>
-                    updateSettings({
-                      viewportScale: Math.max(75, (Number(settings.viewportScale) || 100) - 5),
-                    })
-                  }
-                >
-                  <Minus />
-                </button>
-                <span className="num min-w-[44px] text-center font-medium text-[var(--ink-1)]">
-                  {settings.viewportScale}%
-                </span>
-                <button
-                  type="button"
-                  className="icon-btn icon-btn-sm"
-                  aria-label="Increase scale"
-                  onClick={() =>
-                    updateSettings({
-                      viewportScale: Math.min(150, (Number(settings.viewportScale) || 100) + 5),
-                    })
-                  }
-                >
-                  <Plus />
-                </button>
-              </div>
-            </div>
-            <input
-              id="workspace-zoom"
-              type="range"
-              className="range"
-              min={75}
-              max={150}
-              step={5}
-              value={settings.viewportScale}
-              onChange={(event) => updateSettings({ viewportScale: Number(event.target.value) })}
-            />
-            <div className="flex w-full justify-between text-ui-small muted num">
-              <span>75%</span>
-              {settings.viewportScale !== 100 && (
-                <button
-                  type="button"
-                  className="link"
-                  onClick={() => updateSettings({ viewportScale: 100 })}
-                >
-                  Reset to 100%
-                </button>
-              )}
-              <span>150%</span>
-            </div>
-          </div>
-
-          {/* Leads Panel Widths */}
-          <div className="setting-row setting-row-stack">
-            <div className="flex w-full items-center justify-between gap-3">
-              <div>
-                <strong>Leads workspace panel widths</strong>
-                <span>Default width of Leads and Communications panels is 460px</span>
-              </div>
+        <div className="split-modal">
+          <nav className="split-nav" aria-label="Settings sections">
+            <div className="section-label px-2 pb-1">Preferences</div>
+            {(
+              [
+                ['display', 'Display & Spacing'],
+                ['layout', 'Panel Layout'],
+                ['alerts', 'Alerts & Audio'],
+                ['data', 'Shortcuts & Data'],
+              ] as const
+            ).map(([id, label]) => (
               <button
+                key={id}
                 type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={handleResetPanels}
+                className="split-nav-item"
+                aria-current={settingsSection === id ? 'page' : undefined}
+                onClick={() => setSettingsSection(id)}
               >
-                <RotateCcw />
-                Reset widths
+                <span className="flex-1 truncate">{label}</span>
               </button>
-            </div>
-            <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5">
-                <span className="flex items-center justify-between text-ui-small">
-                  <span className="text-[var(--ink-2)]">Leads panel</span>
-                  <span className="num font-medium text-[var(--ink-1)]">{panelWidths[0]} px</span>
-                </span>
-                <input
-                  type="range"
-                  className="range"
-                  min={280}
-                  max={620}
-                  step={4}
-                  value={panelWidths[0]}
-                  onChange={(e) => handlePanelSlider(0, Number(e.target.value))}
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="flex items-center justify-between text-ui-small">
-                  <span className="text-[var(--ink-2)]">Communications panel</span>
-                  <span className="num font-medium text-[var(--ink-1)]">{panelWidths[1]} px</span>
-                </span>
-                <input
-                  type="range"
-                  className="range"
-                  min={320}
-                  max={640}
-                  step={4}
-                  value={panelWidths[1]}
-                  onChange={(e) => handlePanelSlider(1, Number(e.target.value))}
-                />
-              </label>
-            </div>
-          </div>
+            ))}
+          </nav>
 
-          {/* Privacy & Audio Alerts */}
-          <label className="setting-row">
-            <div>
-              <strong>Block remote images by default</strong>
-              <span>Load external email images only when you choose to</span>
-            </div>
-            <input
-              type="checkbox"
-              className="switch"
-              checked={settings.blockRemoteImagesByDefault}
-              onChange={(e) => updateSettings({ blockRemoteImagesByDefault: e.target.checked })}
-            />
-          </label>
-
-          <label className="setting-row">
-            <div>
-              <strong>Tracked email open alerts</strong>
-              <span>Show recipient opens in the notification bell</span>
-            </div>
-            <input
-              type="checkbox"
-              className="switch"
-              checked={settings.notifications.trackedOpenAlerts}
-              onChange={(e) =>
-                updateSettings({
-                  notifications: { ...settings.notifications, trackedOpenAlerts: e.target.checked },
-                })
-              }
-            />
-          </label>
-
-          <div className="setting-row setting-row-stack">
-            <label className="flex w-full cursor-pointer items-center justify-between gap-4">
-              <div>
-                <strong>Notification alert sounds</strong>
-                <span>Play a subtle tone for incoming messages and calls</span>
-              </div>
-              <input
-                type="checkbox"
-                className="switch"
-                checked={settings.notifications.soundAlerts}
-                onChange={(e) => {
-                  const nextOn = e.target.checked;
-                  updateSettings({
-                    notifications: { ...settings.notifications, soundAlerts: nextOn },
-                  });
-                  if (nextOn) playAlertTone('email', settings.soundVolume ?? 65);
-                }}
-              />
-            </label>
-            <div className="flex items-center gap-3 pt-1">
-              <Volume2 className="h-4 w-4 shrink-0 text-[var(--ink-3)]" />
-              <input
-                type="range"
-                className="range"
-                min={0}
-                max={100}
-                step={5}
-                aria-label="Alert volume"
-                value={settings.soundVolume ?? 65}
-                onChange={(e) => updateSettings({ soundVolume: Number(e.target.value) })}
-                onMouseUp={() => playAlertTone('email', settings.soundVolume ?? 65)}
-              />
-              <span className="num min-w-[40px] text-right text-ui-small text-[var(--ink-2)]">
-                {settings.soundVolume ?? 65}%
-              </span>
-            </div>
-          </div>
-
-          {/* Keyboard Shortcuts */}
-          <div className="setting-row setting-row-stack">
-            <div className="flex w-full items-center justify-between gap-3">
-              <div>
-                <strong>Keyboard shortcuts</strong>
-                <span>Quick navigation and composer commands</span>
-              </div>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                aria-expanded={showShortcuts}
-                onClick={() => setShowShortcuts((v) => !v)}
-              >
-                <Keyboard />
-                {showShortcuts ? 'Hide shortcuts' : 'Show shortcuts'}
-              </button>
-            </div>
-            {showShortcuts && (
-              <div className="mt-1 grid grid-cols-1 gap-4 rounded-[9px] bg-[var(--sheet-quiet)] p-3.5 sm:grid-cols-2">
-                {SHORTCUT_GROUPS.map((group) => (
-                  <div key={group.title}>
-                    <div className="mb-2 text-[length:calc(12px_+_var(--type-adjust))] font-medium uppercase tracking-wider text-[var(--ink-3)]">
-                      {group.title}
+          <div className="scroll min-w-0 pr-1">
+            <div className="settings-list">
+              {settingsSection === 'display' && (
+                <>
+                  {/* View & Text Scale */}
+                  <div className="setting-row">
+                    <div>
+                      <strong>Row density</strong>
+                      <span>Spacing in grids and lead lists</span>
                     </div>
-                    <dl className="flex flex-col gap-2">
-                      {group.items.map((item) => (
-                        <div
-                          key={item.label}
-                          className="flex items-center justify-between gap-2 text-[length:calc(12.5px_+_var(--type-adjust))]"
-                        >
-                          <dd className="text-[var(--ink-2)]">{item.label}</dd>
-                          <dt className="flex shrink-0 items-center gap-1">
-                            {item.keys.map((k, idx) => (
-                              <React.Fragment key={k}>
-                                {idx > 0 && <span className="text-[var(--ink-4)]">+</span>}
-                                <kbd className="kbd">{k}</kbd>
-                              </React.Fragment>
-                            ))}
-                          </dt>
-                        </div>
-                      ))}
-                    </dl>
+                    <Segmented
+                      label="Row density"
+                      value={settings.displayScale}
+                      onChange={(v) => updateSettings({ displayScale: v as typeof settings.displayScale })}
+                      items={[
+                        { id: 'compact', label: 'Compact' },
+                        { id: 'normal', label: 'Normal' },
+                        { id: 'comfortable', label: 'Comfortable' },
+                      ]}
+                    />
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
 
-          {/* Backup & Restore */}
-          <div className="setting-row setting-row-stack">
-            <div className="flex w-full flex-wrap items-center justify-between gap-3">
-              <div>
-                <strong>Backup and restore</strong>
-                <span>Export or restore local leads, emails, drafts and preferences</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  ref={restoreInputRef}
-                  type="file"
-                  accept="application/json,.json"
-                  className="hidden"
-                  onChange={handlePickRestoreFile}
-                />
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={handleDownloadBackup}
-                >
-                  <Download />
-                  Download backup
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => restoreInputRef.current?.click()}
-                >
-                  <Upload />
-                  Restore backup
-                </button>
-              </div>
+                  <div className="setting-row"><div><strong>Font size</strong><span>0.5px per step (12px min)</span></div><div className="flex items-center gap-2"><button className="icon-btn" aria-label="Smaller text" onClick={()=>updateSettings({fontOffset: Math.max(-1.5,settings.fontOffset-.5),textSize:'standard'})}><Minus /></button><span className="num">{13.5+settings.fontOffset}px</span><button className="icon-btn" aria-label="Larger text" onClick={()=>updateSettings({fontOffset: Math.min(4.5,settings.fontOffset+.5),textSize:'standard'})}><Plus /></button></div></div>
+                  <details className="settings-detail" open><summary>Appearance colors and spacing</summary>
+                    {([['topbarColor','Topbar','#FFFFFF'],['accentColor','Accent','#2563EB'],['backgroundColor','Background','#F6F8FB'],['panelColor','Panels','#FFFFFF'],['dividerColor','Dividers','#E2E8F0']] as const).map(([key,label,initial])=><ColorSetting key={key} label={label} value={settings[key]} onChange={value=>updateSettings({[key]:value})} onReset={()=>updateSettings({[key]:initial})} />)}
+                    <div className="setting-row"><div><strong>Panel gap</strong><span>{settings.panelGap}px</span></div><input aria-label="Panel gap" type="range" min={0} max={16} value={settings.panelGap} onChange={e=>updateSettings({panelGap:Number(e.target.value)})}/></div>
+                    <div className="setting-row"><div><strong>Panel radius</strong><span>{settings.cornerRadius}px</span></div><input aria-label="Panel radius" type="range" min={0} max={20} value={settings.cornerRadius} onChange={e=>updateSettings({cornerRadius:Number(e.target.value)})}/></div>
+                    <button className="link" onClick={()=>updateSettings({topbarColor:'#FFFFFF',accentColor:'#2563EB',backgroundColor:'#F6F8FB',panelColor:'#FFFFFF',dividerColor:'#E2E8F0',fontOffset:0,fontWeightOffset:0,leadRowHeight:84,commRowHeight:84,emailRowHeight:54,campaignRowHeight:42,buttonRadius:8,animationSpeed:100,panelGap:8,cornerRadius:12})}>Restore appearance defaults</button>
+                  </details>
+
+                  <div className="setting-row setting-row-stack">
+                    <div className="flex w-full items-center justify-between gap-3">
+                      <div>
+                        <label htmlFor="workspace-zoom">
+                          <strong>Display scale</strong>
+                        </label>
+                        <span>Keyboard shortcuts: Ctrl + / Ctrl - / Ctrl 0</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          className="icon-btn icon-btn-sm"
+                          aria-label="Decrease scale"
+                          onClick={() =>
+                            updateSettings({
+                              viewportScale: Math.max(75, (Number(settings.viewportScale) || 100) - 5),
+                            })
+                          }
+                        >
+                          <Minus />
+                        </button>
+                        <span className="num min-w-[44px] text-center font-medium text-[var(--ink-1)]">
+                          {settings.viewportScale}%
+                        </span>
+                        <button
+                          type="button"
+                          className="icon-btn icon-btn-sm"
+                          aria-label="Increase scale"
+                          onClick={() =>
+                            updateSettings({
+                              viewportScale: Math.min(150, (Number(settings.viewportScale) || 100) + 5),
+                            })
+                          }
+                        >
+                          <Plus />
+                        </button>
+                      </div>
+                    </div>
+                    <input
+                      id="workspace-zoom"
+                      type="range"
+                      className="range"
+                      min={75}
+                      max={150}
+                      step={5}
+                      value={settings.viewportScale}
+                      onChange={(event) => updateSettings({ viewportScale: Number(event.target.value) })}
+                    />
+                    <div className="flex w-full justify-between text-ui-small muted num">
+                      <span>75%</span>
+                      {settings.viewportScale !== 100 && (
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={() => updateSettings({ viewportScale: 100 })}
+                        >
+                          Reset to 100%
+                        </button>
+                      )}
+                      <span>150%</span>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {settingsSection === 'layout' && (
+                <>
+                  {/* Leads Panel Widths */}
+                  <div className="setting-row setting-row-stack">
+                    <div className="flex w-full items-center justify-between gap-3">
+                      <div>
+                        <strong>Leads workspace panel widths</strong>
+                        <span>Default width is 380px for Leads and 400px for Communications</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={handleResetPanels}
+                      >
+                        <RotateCcw />
+                        Reset widths
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
+                      <label className="flex flex-col gap-1.5">
+                        <span className="flex items-center justify-between text-ui-small">
+                          <span className="text-[var(--ink-2)]">Leads panel</span>
+                          <span className="num font-medium text-[var(--ink-1)]">{panelWidths[0]} px</span>
+                        </span>
+                        <input
+                          type="range"
+                          className="range"
+                          min={280}
+                          max={620}
+                          step={4}
+                          value={panelWidths[0]}
+                          onChange={(e) => handlePanelSlider(0, Number(e.target.value))}
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1.5">
+                        <span className="flex items-center justify-between text-ui-small">
+                          <span className="text-[var(--ink-2)]">Communications panel</span>
+                          <span className="num font-medium text-[var(--ink-1)]">{panelWidths[1]} px</span>
+                        </span>
+                        <input
+                          type="range"
+                          className="range"
+                          min={320}
+                          max={640}
+                          step={4}
+                          value={panelWidths[1]}
+                          onChange={(e) => handlePanelSlider(1, Number(e.target.value))}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="setting-row">
+                    <div><strong>AI assistant</strong><span>Off by default. Live AI service required; no automatic canned replies.</span></div>
+                    <Segmented label="AI assistant" value={settings.aiAssistantEnabled ? 'on' : 'off'} onChange={(v) => updateSettings({ aiAssistantEnabled: v === 'on' })} items={[{ id: 'off', label: 'Off' }, { id: 'on', label: 'On' }]} />
+                  </div>
+
+                  <AdvancedWorkspaceSettings panelWidths={panelWidths} onLoadWidths={widths=>{setPanelWidths(widths);try{localStorage.setItem(PANELS_KEY,JSON.stringify(widths));}catch{/* storage unavailable */}window.dispatchEvent(new CustomEvent('crm:panels-load',{detail:widths}));}} />
+                  <details className="settings-detail"><summary>Custom variables</summary><CustomVariables /></details>
+                </>
+              )}
+
+              {settingsSection === 'alerts' && (
+                <>
+                  <div className="setting-row"><div><strong>Dialpad tones</strong><span>Local DTMF audio only</span></div><label><input type="checkbox" checked={settings.dtmfEnabled} onChange={e=>updateSettings({dtmfEnabled:e.target.checked})}/> Enabled</label><button className="link" onClick={()=>playDtmf('5',settings.soundVolume)}>Preview</button></div>
+
+                  {/* Privacy & Audio Alerts */}
+                  <label className="setting-row">
+                    <div>
+                      <strong>Block remote images by default</strong>
+                      <span>Load external email images only when you choose to</span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      className="switch"
+                      checked={settings.blockRemoteImagesByDefault}
+                      onChange={(e) => updateSettings({ blockRemoteImagesByDefault: e.target.checked })}
+                    />
+                  </label>
+
+                  <label className="setting-row">
+                    <div>
+                      <strong>Tracked email open alerts</strong>
+                      <span>Show recipient opens in the notification bell</span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      className="switch"
+                      checked={settings.notifications.trackedOpenAlerts}
+                      onChange={(e) =>
+                        updateSettings({
+                          notifications: { ...settings.notifications, trackedOpenAlerts: e.target.checked },
+                        })
+                      }
+                    />
+                  </label>
+
+                  <div className="setting-row setting-row-stack">
+                    <label className="flex w-full cursor-pointer items-center justify-between gap-4">
+                      <div>
+                        <strong>Notification alert sounds</strong>
+                        <span>Play a subtle tone for incoming messages and calls</span>
+                      </div>
+                      <input
+                        type="checkbox"
+                        className="switch"
+                        checked={settings.notifications.soundAlerts}
+                        onChange={(e) => {
+                          const nextOn = e.target.checked;
+                          updateSettings({
+                            notifications: { ...settings.notifications, soundAlerts: nextOn },
+                          });
+                          if (nextOn) playAlertTone('email', settings.soundVolume ?? 65);
+                        }}
+                      />
+                    </label>
+                    <div className="flex items-center gap-3 pt-1">
+                      <Volume2 className="h-4 w-4 shrink-0 text-[var(--ink-3)]" />
+                      <input
+                        type="range"
+                        className="range"
+                        min={0}
+                        max={100}
+                        step={5}
+                        aria-label="Alert volume"
+                        value={settings.soundVolume ?? 65}
+                        onChange={(e) => updateSettings({ soundVolume: Number(e.target.value) })}
+                        onMouseUp={() => playAlertTone('email', settings.soundVolume ?? 65)}
+                      />
+                      <span className="num min-w-[40px] text-right text-ui-small text-[var(--ink-2)]">
+                        {settings.soundVolume ?? 65}%
+                      </span>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {settingsSection === 'data' && (
+                <>
+                  {/* Keyboard Shortcuts */}
+                  <div className="setting-row setting-row-stack">
+                    <div className="flex w-full items-center justify-between gap-3">
+                      <div>
+                        <strong>Keyboard shortcuts</strong>
+                        <span>Quick navigation and composer commands</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        aria-expanded={showShortcuts}
+                        onClick={() => setShowShortcuts((v) => !v)}
+                      >
+                        <Keyboard />
+                        {showShortcuts ? 'Hide shortcuts' : 'Show shortcuts'}
+                      </button>
+                    </div>
+                    {showShortcuts && (
+                      <div className="mt-1 grid grid-cols-1 gap-4 rounded-[9px] bg-[var(--sheet-quiet)] p-3.5 sm:grid-cols-2">
+                        {SHORTCUT_GROUPS.map((group) => (
+                          <div key={group.title}>
+                            <div className="mb-2 text-[length:calc(12px_+_var(--type-adjust))] font-medium uppercase tracking-wider text-[var(--ink-3)]">
+                              {group.title}
+                            </div>
+                            <dl className="flex flex-col gap-2">
+                              {group.items.map((item) => (
+                                <div
+                                  key={item.label}
+                                  className="flex items-center justify-between gap-2 text-[length:calc(12.5px_+_var(--type-adjust))]"
+                                >
+                                  <dd className="text-[var(--ink-2)]">{item.label}</dd>
+                                  <dt className="flex shrink-0 items-center gap-1">
+                                    {item.keys.map((k, idx) => (
+                                      <React.Fragment key={k}>
+                                        {idx > 0 && <span className="text-[var(--ink-4)]">+</span>}
+                                        <kbd className="kbd">{k}</kbd>
+                                      </React.Fragment>
+                                    ))}
+                                  </dt>
+                                </div>
+                              ))}
+                            </dl>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Backup & Restore */}
+                  <div className="setting-row setting-row-stack">
+                    <div className="flex w-full flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <strong>Backup and restore</strong>
+                        <span>Export or restore local leads, emails, drafts and preferences</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <input
+                          ref={restoreInputRef}
+                          type="file"
+                          accept="application/json,.json"
+                          className="hidden"
+                          onChange={handlePickRestoreFile}
+                        />
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={handleDownloadBackup}
+                        >
+                          <Download />
+                          Download backup
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => restoreInputRef.current?.click()}
+                        >
+                          <Upload />
+                          Restore backup
+                        </button>
+                      </div>
+                    </div>
+                    {pendingBackup && (
+                      <div className="confirm-bar mx-0 mt-2">
+                        <span className="min-w-0 flex-1 text-[length:calc(13px_+_var(--type-adjust))]">
+                          Replace browser workspace with backup saved{' '}
+                          {new Date(pendingBackup.savedAt).toLocaleString()}?
+                        </span>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => setPendingBackup(null)}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-danger btn-sm"
+                            onClick={applyPendingBackup}
+                          >
+                            Replace & reload
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
-            {pendingBackup && (
-              <div className="confirm-bar mx-0 mt-2">
-                <span className="min-w-0 flex-1 text-[length:calc(13px_+_var(--type-adjust))]">
-                  Replace browser workspace with backup saved{' '}
-                  {new Date(pendingBackup.savedAt).toLocaleString()}?
-                </span>
-                <div className="flex shrink-0 items-center gap-2">
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => setPendingBackup(null)}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-danger btn-sm"
-                    onClick={applyPendingBackup}
-                  >
-                    Replace & reload
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </Modal>

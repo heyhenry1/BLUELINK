@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, CheckCircle2, FileText } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileText, X } from 'lucide-react';
 import { Menu } from '../../ui';
 import type { ScannerMcaEntry, ScannerResultRow } from '../../types/scanner';
 import { formatCurrencyOrBlank, maskSensitiveValue } from '../../services/scannerExport';
@@ -178,6 +178,9 @@ export function ScannerResultDrawer({
               {row.sourcePageNumber ? <span className="num">page {row.sourcePageNumber}</span> : null}
             </button>
           </div>
+          <button type="button" className="drawer-close-btn" aria-label="Close review drawer" title="Close" onClick={requestClose}>
+            <X />
+          </button>
         </header>
 
         {confirmDiscard && (

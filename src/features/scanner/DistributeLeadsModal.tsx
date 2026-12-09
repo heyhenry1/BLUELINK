@@ -404,7 +404,8 @@ export function DistributeLeadsModal({
               <label className="check-row"><input type="checkbox" checked={autoRoundRobinEnabled} disabled={!backendConnected} onChange={(e) => setAutoRoundRobinEnabled(e.target.checked)} /><span>Auto round robin for imported leads</span></label>
             </div>
           </section>
-          <section className="assign-step assign-plan" aria-label="Assignment plan preview">
+        </div>
+        <section className="assign-step assign-plan" aria-label="Assignment plan preview">
           <div className="plan-head">
             <span className="label">Plan preview</span>
             
@@ -448,7 +449,6 @@ export function DistributeLeadsModal({
           )}
           {isFreshPreviewConfirmed && <div className="plan-verified"><ShieldCheck />Plan verified. Any change requires verifying again.</div>}
           </section>
-        </div>
       </div>
     </Modal>
   );

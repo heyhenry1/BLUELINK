@@ -1,0 +1,6 @@
+{
+  "name": "StudioPhone",
+  "description": "Commercial finance CRM workspace with integrated dialer, document scanner, email, and outreach campaigns.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

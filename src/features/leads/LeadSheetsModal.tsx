@@ -29,7 +29,7 @@ export function LeadSheetsModal({onClose}:{onClose:()=>void}){
  const ACTIONS:Record<string,string>={new:'Create sheet from selection',move:'Move selection to sheet',assign:'Assign rep',split:'Split between reps',rename:'Rename current sheet',merge:'Merge current sheet into'};
  const exportRows=chosen.length?chosen:visible;
  return (
-  <Modal open title="Lead sheets" subtitle="Organize, review and distribute local CRM leads" widthClass="max-w-[1180px]" onClose={onClose} hasUnsavedChanges={!!review}>
+  <Modal open title="Lead sheets" subtitle="Organize, review and distribute local CRM leads" widthClass="max-w-[1180px]" onClose={onClose} hasUnsavedChanges={!!review} footer={<button type="button" className="btn btn-primary" onClick={onClose}>Done</button>}>
    <div className="split-modal sheets-modal">
     <nav className="split-nav" aria-label="Lead sheets">
      <div className="section-label">Sheets</div>

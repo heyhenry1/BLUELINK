@@ -684,7 +684,7 @@ export function ScannerWorkspacePage() {
           <div className="flex items-center gap-1.5 min-w-0">
             {row.status === 'needs_review' && <span title="Review required" className="row-flag" data-tone="warning" />}
             {row.status === 'duplicate' && <span title="Duplicate record" className="row-flag" data-tone="danger" />}
-            <span className="truncate font-semibold scanner-identity" data-mismatch={row.extractionIssues.some(issue=>/company.*(?:mismatch|conflict)|(?:mismatch|conflict).*company/i.test(issue)) || undefined}>{row.company}</span>
+            <span className="truncate font-medium scanner-identity" data-mismatch={row.extractionIssues.some(issue=>/company.*(?:mismatch|conflict)|(?:mismatch|conflict).*company/i.test(issue)) || undefined}>{row.company}</span>
           </div>
         );
       case 'dba':
@@ -847,108 +847,109 @@ export function ScannerWorkspacePage() {
   return (
     <main className="workspace-page scanner-workspace" tabIndex={0} aria-label="Scanner workspace">
       <section ref={deckRef} className="scan-deck" style={deckHeight === null ? undefined : {height: deckHeight}} aria-label="Scanner intake, controls and document preview">
-        {/* Scan station: intake, controls, progress and status counts */}
-        <div className="sheet scan-station">
-          <header className="sheet-head border-b border-[var(--line-soft)]">
-            <span className="flex-1" />
-            <button
-              ref={historyBtnRef}
-              type="button"
-              className="icon-btn"
-              aria-expanded={openQueuePopover === 'history'}
-              onClick={() => setOpenQueuePopover((p) => (p === 'history' ? null : 'history'))}
-              title="Previous scan jobs"
-              aria-label="Previous scan jobs"
-            >
-              <History />
-            </button>
-            <button
-              ref={settingsBtnRef}
-              type="button"
-              className="icon-btn"
-              aria-expanded={openQueuePopover === 'settings'}
-              onClick={() => setOpenQueuePopover((p) => (p === 'settings' ? null : 'settings'))}
-              title="Scan limits"
-              aria-label="Scan limits"
-            >
-              <Settings2 />
-            </button>
-          </header>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.zip"
-            className="hidden"
-            onChange={(e) => {
-              if (e.target.files && e.target.files.length > 0) {
-                handleStageFiles(e.target.files);
-                e.target.value = '';
-              }
-            }}
-          />
-          <input
-            ref={folderInputRef}
-            type="file"
-            multiple
-            {...({ webkitdirectory: '' } as Record<string, string>)}
-            className="hidden"
-            onChange={(e) => {
-              if (e.target.files && e.target.files.length > 0) {
-                handleStageFiles(e.target.files);
-                e.target.value = '';
-              }
-            }}
-          />
-
-          <div className="scan-body scroll">
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label="Drop bank statements or applications, or browse files"
-              aria-disabled={!stageEnabled}
-              className="dropzone"
-              data-over={isDragOver}
-              data-compact={stagedFiles.length > 0}
-              data-disabled={!stageEnabled}
-              onClick={() => stageEnabled && fileInputRef.current?.click()}
-              onKeyDown={(e) => {
-                if (e.target === e.currentTarget && stageEnabled && (e.key === 'Enter' || e.key === ' ')) {
-                  e.preventDefault();
-                  fileInputRef.current?.click();
+        {/* Upper Left Card: intake strip, queue, progress & document preview */}
+        <div className="sheet scan-left-card">
+          <div className="scan-left-intake">
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.zip"
+              className="hidden"
+              onChange={(e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                  handleStageFiles(e.target.files);
+                  e.target.value = '';
                 }
               }}
-              onDragOver={(e) => {
-                e.preventDefault();
-                if (stageEnabled) setIsDragOver(true);
+            />
+            <input
+              ref={folderInputRef}
+              type="file"
+              multiple
+              {...({ webkitdirectory: '' } as Record<string, string>)}
+              className="hidden"
+              onChange={(e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                  handleStageFiles(e.target.files);
+                  e.target.value = '';
+                }
               }}
-              onDragLeave={() => setIsDragOver(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setIsDragOver(false);
-                if (stageEnabled && e.dataTransfer.files?.length) handleStageFiles(e.dataTransfer.files);
-              }}
-            >
-              <span className="drop-mark"><Upload /></span>
-              <span className="min-w-0 flex-1">
-                <span className="drop-title">Drop statements and applications</span>
-                <span className="drop-sub">
-                  or <span className="link">browse files</span>, PDF, PNG, JPG, TIFF or ZIP
-                </span>
-              </span>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                disabled={!stageEnabled}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  folderInputRef.current?.click();
+            />
+
+            <div className="scan-left-intake-bar">
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label="Drop bank statements or applications, or browse files"
+                aria-disabled={!stageEnabled}
+                className="dropzone"
+                data-over={isDragOver}
+                data-compact={stagedFiles.length > 0}
+                data-disabled={!stageEnabled}
+                onClick={() => stageEnabled && fileInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.target === e.currentTarget && stageEnabled && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (stageEnabled) setIsDragOver(true);
+                }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragOver(false);
+                  if (stageEnabled && e.dataTransfer.files?.length) handleStageFiles(e.dataTransfer.files);
                 }}
               >
-                <FolderOpen className="h-4 w-4" />
-                Folder
-              </button>
+                <span className="drop-mark"><Upload /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="drop-title">Drop statements and applications</span>
+                  <span className="drop-sub">
+                    or <span className="link">browse files</span>, PDF, PNG, JPG, TIFF or ZIP
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  disabled={!stageEnabled}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    folderInputRef.current?.click();
+                  }}
+                >
+                  <FolderOpen className="h-4 w-4" />
+                  Folder
+                </button>
+              </div>
+
+              <div className="scan-left-intake-actions">
+                <button
+                  ref={historyBtnRef}
+                  type="button"
+                  className="icon-btn"
+                  aria-expanded={openQueuePopover === 'history'}
+                  onClick={() => setOpenQueuePopover((p) => (p === 'history' ? null : 'history'))}
+                  title="Previous scan jobs"
+                  aria-label="Previous scan jobs"
+                >
+                  <History />
+                </button>
+                <button
+                  ref={settingsBtnRef}
+                  type="button"
+                  className="icon-btn"
+                  aria-expanded={openQueuePopover === 'settings'}
+                  onClick={() => setOpenQueuePopover((p) => (p === 'settings' ? null : 'settings'))}
+                  title="Scan limits"
+                  aria-label="Scan limits"
+                >
+                  <Settings2 />
+                </button>
+              </div>
             </div>
 
             {intakeNotices.length > 0 && (
@@ -1007,132 +1008,135 @@ export function ScannerWorkspacePage() {
             )}
 
             <div className="scan-progress">
-              <div className="scan-active-file">{isJobRunning ? 'Processing files' : stagedFiles.length ? `${stagedFiles.length} files staged` : activeJob ? activeJob.status.replaceAll('_', ' ') : 'Ready for files'}</div>
+              <div className="scan-progress-top">
+                <div className="scan-active-file">{isJobRunning ? 'Processing files' : stagedFiles.length ? `${stagedFiles.length} files staged` : activeJob ? activeJob.status.replaceAll('_', ' ') : 'Ready for files'}</div>
+                <div className="scan-progress-meta num">
+                  <span>{elapsedMs != null ? `${Math.floor(elapsedMs/60000)}:${String(Math.floor(elapsedMs/1000)%60).padStart(2,'0')}` : isJobRunning ? 'Scanning' : 'Not scanning'}</span>
+                  <span>{stagedFiles.length ? `${stagedFiles.length} staged` : activeJob ? `${activeJob.processedFiles} of ${activeJob.totalFiles}` : '0 files'}</span>
+                </div>
+              </div>
               {isJobRunning && <ul className="scan-active-list scroll" aria-label="Active files">{activeJob?.files.filter(f => f.status === 'scanning' || f.status === 'uploading').map(f => <li key={f.id}>{f.name}</li>)}</ul>}
-              <div className="progress mt-2" data-tone={jobTone}>
+              <div className="progress" data-tone={jobTone}>
                 {activeJob && activeJob.progressPct !== null ? <span style={{ width: `${activeJob.progressPct}%` }} /> : isJobRunning ? <span className="progress-indeterminate" /> : null}
               </div>
-              <div className="scan-progress-meta num"><span>{elapsedMs != null ? `${Math.floor(elapsedMs/60000)}:${String(Math.floor(elapsedMs/1000)%60).padStart(2,'0')}` : isJobRunning ? 'Scanning' : 'Not scanning'}</span><span>{stagedFiles.length ? `${stagedFiles.length} staged` : activeJob ? `${activeJob.processedFiles} of ${activeJob.totalFiles}` : '0 files'}</span></div>
             </div>
 
+            <Popover
+              open={openQueuePopover === 'history'}
+              onClose={() => setOpenQueuePopover(null)}
+              anchor={historyBtnRef}
+              align="end"
+              className="history-pop"
+              label="Previous scan jobs"
+            >
+              <div className="flex items-baseline justify-between gap-3 px-1 pb-3">
+                <span className="font-medium text-[var(--ink-1)]">Previous scan jobs</span>
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => {
+                    setOpenQueuePopover(null);
+                    openSecondary('audit');
+                  }}
+                >
+                  Full audit
+                </button>
+              </div>
+              <label className="search mb-2">
+                <Search />
+                <input
+                  value={historyQuery}
+                  onChange={(e) => setHistoryQuery(e.target.value)}
+                  placeholder="Search LS-MMDD or status"
+                  aria-label="Search scan jobs"
+                  autoFocus
+                />
+              </label>
+              <div className="scroll max-h-[300px]">
+                {filteredHistoryJobs.length === 0 ? (
+                  <div className="empty-inline">No scan jobs found</div>
+                ) : (
+                  filteredHistoryJobs.map((j) => (
+                    <button
+                      key={j.id}
+                      type="button"
+                      className="menu-item job-item"
+                      aria-checked={activeJob?.id === j.id}
+                      onClick={() => {
+                        if (editingCell) { showToast('Finish the current cell first.'); return; }
+                        setActiveJobId(j.id);
+                        setLinkedRowId(null);
+                        setOcrOnly(false);
+                        setSelectedDocId(j.files[0]?.id ?? null);
+                        setSelectedIds(new Set());
+                        setOpenQueuePopover(null);
+                      }}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="num block font-medium">{j.sheetName}</span>
+                        <span className="num block text-ui-small text-[var(--ink-3)]">
+                          {j.createdAtIso.slice(0, 10)}, {j.processedFiles} of {j.totalFiles} files
+                        </span>
+                      </span>
+                      <span className="text-ui-small capitalize text-[var(--ink-3)]">{j.status.replace('_', ' ')}</span>
+                    </button>
+                  ))
+                )}
+              </div>
+            </Popover>
 
+            <Popover
+              open={openQueuePopover === 'settings'}
+              onClose={() => setOpenQueuePopover(null)}
+              anchor={settingsBtnRef}
+              align="end"
+              className="limits-pop"
+              label="Scan limits"
+            >
+              <div className="pb-3 font-medium text-[var(--ink-1)]">Scan limits</div>
+              <label className="limit-row">
+                <span>Regular scan pages</span>
+                <input
+                  type="number"
+                  className="input num"
+                  min={1}
+                  max={MAX_PAGE_LIMIT}
+                  value={regularPageLimit}
+                  onChange={(e) => setRegularPageLimit(Math.max(1, Math.min(MAX_PAGE_LIMIT, Number(e.target.value) || 40)))}
+                />
+              </label>
+              <label className="limit-row">
+                <span>OCR scan pages</span>
+                <input
+                  type="number"
+                  className="input num"
+                  min={1}
+                  max={MAX_PAGE_LIMIT}
+                  value={ocrPageLimit}
+                  onChange={(e) => setOcrPageLimit(Math.max(1, Math.min(MAX_PAGE_LIMIT, Number(e.target.value) || 20)))}
+                />
+              </label>
+              <p className="mt-2 text-ui-small text-[var(--ink-3)]">
+                Up to <span className="num">{MAX_PAGE_LIMIT}</span> pages per document.
+              </p>
+            </Popover>
           </div>
 
-          <Popover
-            open={openQueuePopover === 'history'}
-            onClose={() => setOpenQueuePopover(null)}
-            anchor={historyBtnRef}
-            align="end"
-            className="history-pop"
-            label="Previous scan jobs"
-          >
-            <div className="flex items-baseline justify-between gap-3 px-1 pb-3">
-              <span className="font-medium text-[var(--ink-1)]">Previous scan jobs</span>
-              <button
-                type="button"
-                className="link"
-                onClick={() => {
-                  setOpenQueuePopover(null);
-                  openSecondary('audit');
-                }}
-              >
-                Full audit
-              </button>
-            </div>
-            <label className="search mb-2">
-              <Search />
-              <input
-                value={historyQuery}
-                onChange={(e) => setHistoryQuery(e.target.value)}
-                placeholder="Search LS-MMDD or status"
-                aria-label="Search scan jobs"
-                autoFocus
-              />
-            </label>
-            <div className="scroll max-h-[300px]">
-              {filteredHistoryJobs.length === 0 ? (
-                <div className="empty-inline">No scan jobs found</div>
-              ) : (
-                filteredHistoryJobs.map((j) => (
-                  <button
-                    key={j.id}
-                    type="button"
-                    className="menu-item job-item"
-                    aria-checked={activeJob?.id === j.id}
-                    onClick={() => {
-                      if (editingCell) { showToast('Finish the current cell first.'); return; }
-                      setActiveJobId(j.id);
-                      setLinkedRowId(null);
-                      setOcrOnly(false);
-                      setSelectedDocId(j.files[0]?.id ?? null);
-                      setSelectedIds(new Set());
-                      setOpenQueuePopover(null);
-                    }}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="num block font-medium">{j.sheetName}</span>
-                      <span className="num block text-ui-small text-[var(--ink-3)]">
-                        {j.createdAtIso.slice(0, 10)}, {j.processedFiles} of {j.totalFiles} files
-                      </span>
-                    </span>
-                    <span className="text-ui-small capitalize text-[var(--ink-3)]">{j.status.replace('_', ' ')}</span>
-                  </button>
-                ))
-              )}
-            </div>
-          </Popover>
-
-          <Popover
-            open={openQueuePopover === 'settings'}
-            onClose={() => setOpenQueuePopover(null)}
-            anchor={settingsBtnRef}
-            align="end"
-            className="limits-pop"
-            label="Scan limits"
-          >
-            <div className="pb-3 font-medium text-[var(--ink-1)]">Scan limits</div>
-            <label className="limit-row">
-              <span>Regular scan pages</span>
-              <input
-                type="number"
-                className="input num"
-                min={1}
-                max={MAX_PAGE_LIMIT}
-                value={regularPageLimit}
-                onChange={(e) => setRegularPageLimit(Math.max(1, Math.min(MAX_PAGE_LIMIT, Number(e.target.value) || 40)))}
-              />
-            </label>
-            <label className="limit-row">
-              <span>OCR scan pages</span>
-              <input
-                type="number"
-                className="input num"
-                min={1}
-                max={MAX_PAGE_LIMIT}
-                value={ocrPageLimit}
-                onChange={(e) => setOcrPageLimit(Math.max(1, Math.min(MAX_PAGE_LIMIT, Number(e.target.value) || 20)))}
-              />
-            </label>
-            <p className="mt-2 text-ui-small text-[var(--ink-3)]">
-              Up to <span className="num">{MAX_PAGE_LIMIT}</span> pages per document.
-            </p>
-          </Popover>
+          <div className="scan-left-viewer">
+            <DocumentViewer
+              documents={visibleDocuments}
+              selectedDocumentId={currentDocument?.id ?? null}
+              onSelectDocument={selectDocument}
+              linkedResult={previewLinkedResult}
+              maskSensitive={prefs.maskSensitive}
+              expanded={viewerExpanded}
+              onSetExpanded={setViewerExpanded}
+            />
+          </div>
         </div>
 
-        {/* Document viewer + reorganized right panel */}
-        <div className="sheet scan-document-main">
-              <DocumentViewer
-                documents={visibleDocuments}
-                selectedDocumentId={currentDocument?.id ?? null}
-                onSelectDocument={selectDocument}
-                linkedResult={previewLinkedResult}
-                maskSensitive={prefs.maskSensitive}
-                expanded={viewerExpanded}
-                onSetExpanded={setViewerExpanded}
-              />
-            </div>
-
-            <div className="sheet scan-side-panel">
+        {/* Upper Right Card: Controls, Document details & Extracted review */}
+        <div className="sheet scan-side-panel">
               <header className="scan-rail-heading"><span>Documents</span></header>
             <div className="scan-controls">
               <button
@@ -1300,7 +1304,7 @@ export function ScannerWorkspacePage() {
                         <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--amber-600)]" />
                         <span className="truncate">{doc.name}</span>
                         {doc.pageCount != null && (
-                          <span className="num shrink-0 text-[length:calc(11px_+_var(--type-adjust))] text-[var(--ink-3)]">
+                          <span className="num shrink-0 text-[length:calc(12px_+_var(--type-adjust))] text-[var(--ink-3)]">
                             {doc.pageCount}p
                           </span>
                         )}

@@ -180,7 +180,7 @@ export function LeadFormModal() {
     {
       title: 'Business',
       fields: [
-        { key: 'company', label: 'Company', placeholder: 'Apex Freight Logistics LLC', required: true, wide: true },
+        { key: 'company', label: 'Company', placeholder: 'Harborview Freight LLC', required: true, wide: true },
         { key: 'dba', label: 'DBA', placeholder: 'Optional' },
         { key: 'industry', label: 'Industry' },
         { key: 'founded', label: 'Founded', placeholder: 'Mar 2018' },
@@ -221,7 +221,7 @@ export function LeadFormModal() {
       open={isOpen}
       title={isEdit ? 'Edit lead' : 'Add lead'}
       subtitle={isEdit ? `Update profile details for ${selectedLead?.company ?? 'this lead'}` : 'Create a new commercial finance lead locally'}
-      widthClass="max-w-[760px]"
+      widthClass="max-w-[840px]"
       hasUnsavedChanges={isDirty}
       onClose={() => setActiveModal(null)}
       footer={

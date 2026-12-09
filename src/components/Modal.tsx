@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
+import { X } from 'lucide-react';
 import { useCrm } from '../app/store';
 
 interface ModalProps {
@@ -42,8 +43,13 @@ export function Modal({ open, title, subtitle, widthClass = 'max-w-[560px]', has
           <motion.div initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2 * duration, ease: [0.22, 1, 0.36, 1] }} className={`modal ${widthClass}`}>
             <header className="modal-head">
-              <h2 className="modal-title">{title}</h2>
-              {subtitle && <p className="modal-sub">{subtitle}</p>}
+              <div className="min-w-0 flex-1">
+                <h2 className="modal-title">{title}</h2>
+                {subtitle && <p className="modal-sub">{subtitle}</p>}
+              </div>
+              <button type="button" className="modal-close-btn" aria-label="Close modal" title="Close" onClick={requestClose}>
+                <X />
+              </button>
             </header>
             {confirmDiscard && (
               <div className="confirm-bar" role="alert">

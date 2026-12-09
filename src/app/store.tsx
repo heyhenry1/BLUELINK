@@ -135,10 +135,10 @@ interface PersistedState {
 export const DEFAULT_SETTINGS: AppearanceSettings = {
   autoEmailSignature: true, defaultEmailTemplateId: "", customEmailTemplates: [],
   aiAssistantEnabled: false,
-  topbarColor: "#172335", accentColor: "#2563EB", backgroundColor: "#F4F5F7", panelColor: "#FFFFFF", dividerColor: "#E8EBEF",
+  topbarColor: "#FFFFFF", accentColor: "#2563EB", backgroundColor: "#F6F8FB", panelColor: "#FFFFFF", dividerColor: "#E2E8F0",
   fontWeightOffset: 0, leadRowHeight: 84, commRowHeight: 84, emailRowHeight: 54, campaignRowHeight: 42, buttonRadius: 8, animationSpeed: 100, doNotDisturb: false, defaultLeadSort: 'recent', navigationShortcuts: false, defaultCommChannel: 'sms', showMessageTimes: true, showReadReceipts: true, messageTextOffset: 0, messageSpacing: 7,
   channelSounds: {email:{enabled:true,volume:65},sms:{enabled:true,volume:65},whatsapp:{enabled:true,volume:65},call:{enabled:true,volume:65}},
-  fontOffset: 1, panelGap: 6, cornerRadius: 10, dtmfEnabled: false, customVariables: {},
+  fontOffset: 0, panelGap: 8, cornerRadius: 12, dtmfEnabled: false, customVariables: {},
   displayScale: 'normal',
   viewportScale: 100,
   textSize: 'standard',
@@ -186,14 +186,13 @@ function loadInitialState(): PersistedState {
             ? parsed.selectedLeadId
             : leads[0]?.id ?? null,
         selectedEmailThreadId: null,
-        emailFolder: ['favorites','snoozed','scheduled'].includes(parsed.emailFolder) ? 'inbox' : parsed.emailFolder || 'inbox',
+        emailFolder: parsed.emailFolder && ['favorites','snoozed','scheduled'].includes(parsed.emailFolder) ? 'inbox' : parsed.emailFolder || 'inbox',
         drafts: parsed.drafts && typeof parsed.drafts === 'object' ? parsed.drafts : {},
         notifDrafts:
           parsed.notifDrafts && typeof parsed.notifDrafts === 'object' ? parsed.notifDrafts : {},
         settings: {
           ...DEFAULT_SETTINGS,
           ...parsePreferenceFile({ kind: 'studiophone-preferences', version: 1, settings: parsed.settings ?? {} }, DEFAULT_SETTINGS),
-          ...(!Object.prototype.hasOwnProperty.call(parsed.settings ?? {}, "autoEmailSignature") ? { ...(parsed.settings?.panelGap === 4 ? {panelGap:6}:{}), ...(parsed.settings?.fontOffset === 0 ? {fontOffset:1}:{}), ...(parsed.settings?.accentColor === "#1C1F24" ? {accentColor:"#2563EB"}:{}), ...(parsed.settings?.dividerColor === "#E6E8EB" ? {dividerColor:"#E8EBEF"}:{}) } : {}),
         },
         selectedDeviceId: parsed.selectedDeviceId ?? DIALER_DEVICES[0].id,
       };

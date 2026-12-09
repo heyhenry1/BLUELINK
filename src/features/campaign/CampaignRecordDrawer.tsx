@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, Clock, Eye, EyeOff, Mail, MessageCircle, MessageSquare } from 'lucide-react';
+import { AlertCircle, Clock, Eye, EyeOff, Mail, MessageCircle, MessageSquare, X } from 'lucide-react';
 import type { CampaignDeliveryRecord, CampaignRecordStatus } from '../../types/campaign';
 import { TrackingIndicator } from '../email/TrackingIndicator';
 
@@ -116,6 +116,9 @@ export function CampaignRecordDrawer({ record, siblingRecords, onSelectRecord, o
             <h2 className="drawer-title">{record.company}</h2>
             <div className="drawer-sub">{record.ownerName}</div>
           </div>
+          <button type="button" className="drawer-close-btn" aria-label="Close record details" title="Close" onClick={onClose}>
+            <X />
+          </button>
         </header>
 
         <div className="scroll drawer-body">

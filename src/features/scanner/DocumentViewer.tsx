@@ -9,6 +9,7 @@ import {
   FileText,
   Maximize2,
   RotateCw,
+  X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -571,6 +572,69 @@ export function DocumentViewer({
             }}
           >
             <div className="doc-modal-shell">
+              <div className="doc-lightbox-top">
+                <div className="doc-lightbox-capsule min-w-0 max-w-[46vw]" onMouseDown={(e) => e.stopPropagation()}>
+                  <span className="truncate font-medium">{doc.name}</span>
+                  <span className="num shrink-0 text-[#CBD5E1]">
+                    {documents.length > 1
+                      ? `${resolvedIndex + 1} of ${documents.length}`
+                      : `${pageNum} / ${totalPages}`}
+                  </span>
+                </div>
+
+                <div className="doc-lightbox-capsule" onMouseDown={(e) => e.stopPropagation()}>
+                  <button
+                    type="button"
+                    className="icon-btn on-dark"
+                    onClick={zoomOut}
+                    disabled={zoom <= MIN_ZOOM}
+                    title="Zoom out (-)"
+                    aria-label="Zoom out"
+                  >
+                    <ZoomOut />
+                  </button>
+                  <span className="num min-w-[44px] text-center">
+                    {Math.round(zoom * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    className="icon-btn on-dark"
+                    onClick={zoomIn}
+                    disabled={zoom >= MAX_ZOOM}
+                    title="Zoom in (+)"
+                    aria-label="Zoom in"
+                  >
+                    <ZoomIn />
+                  </button>
+                  <button
+                    type="button"
+                    className="doc-tool-btn"
+                    onClick={fitToPage}
+                    title="Fit to page (0)"
+                    aria-label="Fit to page"
+                  >
+                    Fit to Page
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn on-dark"
+                    onClick={rotateCw}
+                    title="Rotate 90° (R)"
+                    aria-label="Rotate 90 degrees"
+                  >
+                    <RotateCw />
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn on-dark"
+                    onClick={() => onSetExpanded(false)}
+                    title="Close viewer (Esc)"
+                    aria-label="Close document viewer"
+                  >
+                    <X />
+                  </button>
+                </div>
+              </div>
 
               <div
                 ref={viewportRef}
@@ -632,20 +696,8 @@ export function DocumentViewer({
                 )}
               </div>
 
-              <div className="doc-toolbar-row">
-                <div className="doc-modal-caption">
-                  <span className="truncate">{doc.name}</span>
-                  <span className="num doc-modal-sub">
-                    {documents.length > 1
-                      ? `${resolvedIndex + 1} of ${documents.length}`
-                      : `${pageNum} / ${totalPages}`}
-                  </span>
-                </div>
-                <div
-                  className="doc-toolbar"
-                  onMouseDown={(e) =>
-e.stopPropagation()}
-                >
+              <div className="doc-lightbox-bottom">
+                <div className="doc-lightbox-capsule" onMouseDown={(e) => e.stopPropagation()}>
                   {[[-1, 'Scroll up', ChevronUp], [1, 'Scroll down', ChevronDown]].map(([direction, label, Icon]) => { const Arrow = Icon as typeof ChevronUp; return <button key={String(label)} type="button" className="icon-btn on-dark" aria-label={String(label)} onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); startScroll(Number(direction)); }} onPointerUp={stopScroll} onPointerCancel={stopScroll} onLostPointerCapture={stopScroll} onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) startScroll(Number(direction)); } }} onKeyUp={stopScroll}><Arrow /></button>; })}
                   {documents.length > 1 && (
                     <>
@@ -658,7 +710,7 @@ e.stopPropagation()}
                       >
                         <ChevronLeft />
                       </button>
-                      <span className="num doc-tool-readout">
+                      <span className="num px-1">
                         Doc {resolvedIndex + 1}/{documents.length}
                       </span>
                       <button
@@ -670,7 +722,6 @@ e.stopPropagation()}
                       >
                         <ChevronRight />
                       </button>
-                      <span className="tool-sep" />
                     </>
                   )}
                   <button
@@ -683,7 +734,7 @@ e.stopPropagation()}
                   >
                     <ChevronLeft />
                   </button>
-                  <span className="num doc-tool-readout">
+                  <span className="num px-1">
                     {pageNum} / {totalPages}
                   </span>
                   <button
@@ -695,53 +746,6 @@ e.stopPropagation()}
                     aria-label="Next page"
                   >
                     <ChevronRight />
-                  </button>
-
-                  <span className="tool-sep" />
-
-                  <button
-                    type="button"
-                    className="icon-btn on-dark"
-                    onClick={zoomOut}
-                    disabled={zoom <= MIN_ZOOM}
-                    title="Zoom out (-)"
-                    aria-label="Zoom out"
-                  >
-                    <ZoomOut />
-                  </button>
-                  <span className="num doc-tool-readout min-w-[44px] text-center">
-                    {Math.round(zoom * 100)}%
-                  </span>
-                  <button
-                    type="button"
-                    className="icon-btn on-dark"
-                    onClick={zoomIn}
-                    disabled={zoom >= MAX_ZOOM}
-                    title="Zoom in (+)"
-                    aria-label="Zoom in"
-                  >
-                    <ZoomIn />
-                  </button>
-                  <button
-                    type="button"
-                    className="doc-tool-btn"
-                    onClick={fitToPage}
-                    title="Fit to page (0)"
-                    aria-label="Fit to page"
-                  >
-                    Fit to Page
-                  </button>
-
-                  <span className="tool-sep" />
-
-                  <button
-                    type="button"
-                    className="icon-btn on-dark"
-                    onClick={rotateCw}
-                    title="Rotate 90° (R)"
-                    aria-label="Rotate 90 degrees"
-                  >
-                    <RotateCw />
                   </button>
                 </div>
               </div>

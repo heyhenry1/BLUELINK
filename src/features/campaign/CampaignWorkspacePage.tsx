@@ -502,7 +502,7 @@ export function CampaignWorkspacePage() {
   };
   const COLUMNS: ColumnDef[] = [
     { key: 'leadNumber', label: 'Lead', render: (r) => <span className="num muted">{r.leadNumber}</span> },
-    { key: 'company', label: 'Company', sort: 'company', render: (r) => <span className="block truncate font-semibold text-[var(--graphite)]" title={r.company}>{r.company}</span> },
+    { key: 'company', label: 'Company', sort: 'company', render: (r) => <span className="block truncate font-medium text-[var(--ink-1)]" title={r.company}>{r.company}</span> },
     { key: 'campaign', label: 'Campaign', render: (r) => <span className="muted">{r.campaignName}</span> },
     {
       key: 'channel',
