@@ -1,0 +1,30 @@
+STUDIOPHONE R32.10 — CORRECTION RELEASE CANDIDATE
+
+Source updates from R32.9 and the 137-point checklist
+- Email row selection: keep a visible checkbox on the left of every email in full and compact views; remove star and importance row icons only; retain actual MailSuite checks and native selection semantics. Tracking detail uses the existing anchored popover.
+- Compose: stable dock order and restore to floating position, more visible minimized bar, thinner attachments, expanded formatting palette and font sizes, template controls and automatic signature/template settings.
+- Global: new default 6px workspace gaps, +1px UI typography adjustment, +2px company header, softer lines, royal-blue primary accent, and scroll access. Saved custom preferences are preserved where possible.
+- Leads and communications: soft blue selection, shorter bank header, cleaner contacts, three equal contact groups, reduced header control clutter and revised badge placement.
+- Scanner: equal outer panels, compact scan controls, expandable review details, active-file display, collapsible results, audit access and unified assignment preview. Existing scanner extraction/financial services were not replaced.
+- Campaign: neutral headers, restrained controls, single message template intent and workspace spacing.
+
+Verification performed (not a mounted React application)
+- 73 source files parse; 236 relative imports resolve; 3 CSS files parse; package manifest and lockfile root match.
+- 85 focused logic assertions pass (storage, scanner input/review, campaign, variables, DTMF, preferences, recipients).
+- Chromium fixtures: 5 email layouts preserve a visible left checkbox, mouse and keyboard selection, and tracking footprint.
+- 23 computed Inter/theme checks pass; older fixture expectations for selected rows, primary accent, company heading and dividers updated to reflect the user's latest requests.
+- Scanner and Campaign geometry: 1440x900, 1920x1080, 3440x1440.
+- Campaign 6px gap, editor alignment and scroll reach: 800x700 and three desktop resolutions. Lead, Email and Scanner scroll fixtures pass.
+- Email reply geometry: 360, 420, 600, 900px. Hover stability and scroll-memory service tests pass.
+- Native scrollbar tests pass. Personalization CSS checks pass.
+
+Outstanding checklist items / limitations
+- Full React build: BLOCKED. npm install --offline cannot retrieve yallist-3.1.1; Vite unavailable. Full TypeScript validation blocked by missing vite/client type definitions. Actual application interaction and visual comparison are NOT certified.
+- Attachment recovery over reload: blocked by browser origin restriction. Actual compose formatting, full draft restore and connected MailSuite behavior require app-level testing.
+- PDF viewer still relies on browser-native iframe rendering. Native PDF zoom, true fit of arbitrary page dimensions and continuous inner-document scrolling are not fully implemented or verified. No replacement extractor introduced.
+- Contact centering is implemented as equal-width lanes; full live resizing with real lead data is not verified. Exact Grok/Gmail appearance, all visual spacings and every control need live review.
+- CSS still contains 227 repeated top-level selectors and 21 important declarations. Cleanup is incomplete; do not consider this production-ready.
+- Backend-dependent scanner extraction, assignment, provider tracking and mailbox actions require connected services; no new live success claims.
+- The included 137-point checklist records the earlier audit, not a final certification. Some partial source issues were addressed in this release, but all remaining runtime checks cannot honestly be marked complete.
+
+Decisions: preserve Gmail-specific blue; preserve R32 storage namespace; retain native email checkboxes and actual tracking while removing the two unwanted row icons. Preserve the original R32.9 ZIP.

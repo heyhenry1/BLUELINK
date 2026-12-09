@@ -1,0 +1,34 @@
+STUDIOPHONE R32.9 — FRONTEND STABILITY RELEASE
+Base: StudioPhone32.8-Corrected.zip
+Scope: Leads, Email, Communications, Campaign, shared UI and Settings.
+Scanner extraction and all 15 Scanner-specific source files are unchanged.
+
+IMPLEMENTED IN SOURCE
+- Double-click a Leads workspace divider to restore its 460px default; Home performs the same action. Saved panel widths are bounded.
+- Compact maximize/restore actions in the three Leads panel headers. Panels remain mounted so focus mode does not discard their local state. Escape restores the layout unless a floating dialog is active.
+- One shared, bounded scroll-memory service remembers horizontal and vertical positions for Leads, individual profiles, communications lists, email lists/conversations and Campaign grids in the current browser session. No additional persistent personal data or new storage namespace.
+- Gmail row timestamp and hover controls now occupy a stable footprint instead of resizing the subject/preview. Draft rows without hover actions keep their timestamp.
+- Campaign grid gains explicit fit-visible-columns and reset-width actions in its existing filter menu, plus saved drag-resizable column widths. Auto-fit measures actual rendered header/cell text for up to 250 visible rows and caps widths at 720px. No automatic width changes on view switches.
+- Incomplete email recipient text is stored with its canonical draft. Pending To/Cc/Bcc values are validated and deduplicated before send; invalid recipients block sending. Removed delayed blur handling and editor refocus on every recipient change. Plain/rich editor mode sync corrected.
+- New SMS/WhatsApp form channel, recipient and message text persist in the existing draft store; opening the conversation transfers the unsent body into its thread draft, preserving any existing draft. No automatic send.
+- Draft persistence also runs on pagehide/visibility change; the composer shows a local storage failure instead of claiming a successful save.
+- Shared popover placement updates avoid redundant identical state changes, observe anchor size, and constrain viewport width.
+- Advanced settings have clearer category headings and individual reset actions for row heights, button radius, animation duration and message typography/spacing. Existing preference import schema validates stored appearance settings on load, preserving supported values.
+- Removed 21 superseded CSS declarations and six emptied repeated selector blocks. Kept rule ordering and the existing Grok typography and native Gmail/chat styling. Prior release reports moved to docs/release-history. No additional stylesheet override layer.
+
+TESTED — PASS
+- 73 JS/TS/TSX source files parsed; 234 relative imports resolved.
+- All 3 CSS files parsed; package manifest and lockfile agree.
+- 85 focused logic assertions across the four source test scripts (including existing scanner regression assertions without changing scanner code).
+- 23 computed Grok typography checks, 8 computed personalization checks, color and badge geometry, native scrollbar tests, four reply widths and four desktop spacing resolutions.
+- Real Chromium fixture: Gmail hover toolbar preserves subject/preview geometry; real scroll-memory service restores both scroll axes and isolates view keys.
+- All 15 scanner-specific source files byte-for-byte equal to R32.8.
+
+BLOCKED / NOT VERIFIED
+- npm ci --offline cannot retrieve yallist@3.1.1; online npm registry DNS is unavailable in this environment. npm run lint fails because vite/client is absent, and npm run build fails because Vite is absent. Do not treat syntax checks as TypeScript or React integration tests.
+- Chromium policy blocks navigation to the local test origin and file URL, preventing actual IndexedDB attachment reload verification. Attachment storage was not replaced with a fake implementation.
+- Full live React visual comparison against Grok, every button/pop-up interaction, maximize/reset and Campaign auto-fit runtime integration, new-message form recovery, long-content stress testing and full draft recovery need validation on an environment with installed dependencies.
+- CSS consolidation is partial: 227 repeated top-level selector occurrences and 21 important declarations remain. No aggressive cascade changes that might break shared or Scanner styling were made.
+- No live backend integration, provider permission changes or new simulated functionality. The pre-existing local preview transport is not a real email/SMS/WhatsApp provider. Full performance profiling and exact live visual equivalence remain outstanding.
+
+Release status: improved source candidate, NOT production-certified. The original R32.8 ZIP remains unchanged.

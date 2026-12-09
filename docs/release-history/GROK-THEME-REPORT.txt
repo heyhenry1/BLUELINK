@@ -1,0 +1,21 @@
+STUDIOPHONE R32.3 — GROK TYPOGRAPHY AND COLOR UPDATE
+
+Base: StudioPhone32-Premium.zip (R32.2). Reference: original Grokcrm-main 5.zip, css/desk.css and desk-more.css, with the existing Grok master visual specification. Original inputs are unchanged.
+
+Implemented in the original application stylesheet, not a donor stylesheet or a new cascade override layer. Consolidated the global root declarations and mapped existing component tokens to the reference palette. Adjusted field, grid, header, compose, communication, modal, menu, and control roles across all four pages. Kept the existing layouts, data, scanner engine, sending behavior, routes, and storage namespace. Small JSX changes only concern color and weight classes.
+
+Reference core palette: #1A1F26 primary, #2F353C company, #5C6770 secondary, #8B949E field label, #F4F5F7 canvas, #FFFFFF panels, #E8ECF0 secondary background, #F7F8FA hover, #F7F6F3 selection, #E6E8EB dividers, #1C1F24 primary action, #0E1014 hover action, #0F766E success, #B42318 error, #B45309 amber. Retained StudioPhone navy topbar, functional channel colors, and darker essential form labels for readability. Existing UI structure remains StudioPhone rather than a pixel-identical donor transplant.
+
+Core roles: Inter 13.5px/400 base, 13.5px/500 field and contact values, 12px/400 field labels, 13px/400 contact labels, 15px/600 company list, 14px/600 list revenue, 22px/650 record title, 12.5px/400 list time, 13px/500 grid headers, 13.5px grid cells, 16px/600 modal titles. Grid/modal roles are StudioPhone adaptations. Existing embedded Inter Variable font was decoded and verified: internal Version 4.001, wght 100–900 and opsz 14–32. It is not independently verified as Google Fonts revision v20. No new font download. Existing text-size setting remains available and adds 1px to key roles in large mode. Exact muted label color has limited contrast on white; essential forms retain darker slate.
+
+Validation performed:
+- 64 JS/TS/TSX files parse; 196 relative imports resolve; three CSS files parse.
+- 51 existing logic assertions: namespace, scanner, review, campaign filtering and recipient privacy.
+- 23 computed browser theme/scale checks including actual embedded Inter font load.
+- Scanner and Campaign geometry fixtures at 1440x900, 1920x1080, 3440x1440.
+- Native Chromium scrollbar behavior fixture.
+- One transient geometry assertion occurred during staggered entrance animation. Added a 100ms settling interval to the fixture; subsequent full fixture run passed. No live React page test claimed.
+
+Remaining blockers: npm ci --offline cannot obtain yallist 3.1.1 from cache (ENOTCACHED). Therefore no complete Vite build, TypeScript typecheck, live React page/modal inspection, or real-provider testing has been completed. Tests are source and CSS fixtures, not end-to-end. The prior frontend-only scanner/backend limitations remain; no scanner engine, field schema, mismatch data, or provider connection changes were made. Remaining stylesheet repeated top-level selectors: 260; remaining important declarations: 33. Some are legitimate responsive/state rules; full consolidation and visual equivalence remain unverified. Do not treat this package as production-ready.
+
+Run on a machine with Node 22.12+ and npm access: npm ci; npm run test:source; npm run lint; npm run build; npm run dev. Optional browser fixtures require Python Playwright and Chromium.

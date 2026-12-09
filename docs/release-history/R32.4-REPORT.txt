@@ -1,0 +1,22 @@
+STUDIOPHONE R32.4 REFINED — DECEMBER 8, 2026
+Base: StudioPhone32.3-Grok.zip. Original archives preserved.
+
+VISUAL CHANGES
+- Grok Inter field typography retained; company title uses the donor's 600 weight. Company names 15px/600, field values 13.5px/500, charcoal #1A1F26, labels #8B949E. Existing offline Inter font retained.
+- Taller leads and communication rows, more distinct row separators, 56px primary communications header, smaller left-side unread indicators, channel names as muted text without source icons.
+- Messages/WhatsApp and All calls/Missed filters now sit within the secondary communications header, rather than taking a third row. Conversation headers have separate name and last-activity lines.
+- Restored original WhatsApp background #EFEAE2, white incoming and green outgoing bubbles, iMessage blue and SMS green; added spacing between bubbles. Reduced attachment sizes.
+- Restored original StudioPhone Gmail light palette, smoother folder drawer transitions, blue send control, larger inline reply editor (200px minimum compact), separate reply blocks, fixed footer border and bottom-aligned floating compose dock. Account names plain text instead of avatars/chips; tracking bell moved beside the folder control.
+- AI canned suggestions removed. Existing live AI draft controls default to hidden, with AI assistant on/off setting. Real endpoint required; no auto-generated fake replies.
+- Main navigation moved 30px right. Subtle blue company-header accent.
+- Campaign channel headers and template toolbars use restrained blue and green accents. Larger responsive body editors (145–260px email; corresponding 185–300px messages), taller controls, 12-row template editor. Existing single shared results table retained.
+- No scanner engine or backend changes; no storage namespace changes or data migration. Existing functionality and mock data remain.
+
+TESTING
+- Source parsing: 64 JavaScript/TypeScript/TSX files, 196 relative imports, 3 CSS files.
+- 51 business logic/storage assertions passed.
+- 23 computed typography/theme checks passed in Chromium with embedded Inter.
+- Scanner/Campaign CSS layout fixtures passed at 1440x900, 1920x1080, 3440x1440.
+- Communication, Gmail and Campaign CSS geometry/color fixtures passed at the same three sizes.
+- Source-only CSS audit: 250 repeated top-level selectors and 22 !important declarations remain. Removed obsolete suggestion/avatar/source-icon styles and selected duplicate rules; not a complete cascade rewrite.
+- npm ci --offline blocked by uncached yallist 3.1.1 dependency. Full Vite build, TypeScript semantic checking and mounted React workflow testing remain unverified. Browser results are structural CSS fixtures, not screenshots of the running React CRM. Native Gmail/iOS/WhatsApp pixel-perfect equivalence is not claimed.

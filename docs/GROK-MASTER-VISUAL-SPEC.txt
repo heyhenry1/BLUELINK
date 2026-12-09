@@ -1,0 +1,144 @@
+STUDIOPHONE 32 — GROK MASTER VISUAL SPECIFICATION
+December 8, 2026
+
+PURPOSE
+Apply the exact readable Grok CRM typography, field/value contrast, neutral surfaces and fine dividers throughout StudioPhone. Improve organization and usable space above all else. Deliver a cohesive premium desktop interface, not a decorative redesign. Scanner and Campaign are the highest priorities. Preserve all existing working functionality and data mappings.
+
+1. SOURCE OF TRUTH
+Reference: Grokcrm-main 5.zip, archive revision 30eaadc1f15b684767c7cd292a7dbc88e0586406.
+Read css/desk.css, css/desk-more.css, css/pages.css, css/viewer.css and the relevant HTML in their loaded order. Match the final effective styles, not obsolete intermediate declarations. Target: StudioPhone32-Premium.zip (R32.2), or a verified newer StudioPhone build if supplied. Do not revert later working features.
+The separately supplied header-leads.css declares IBM Plex Sans and IBM Plex Mono; it is NOT the typography master. functional.css is mechanical behavior only, not a theme. leads.js is a behavior/markup reference, not a font specification. Do not import these donor files wholesale.
+The original Grok interface requests online Inter weights 400, 500, 600, 700 and italic 400. Some CSS declares 650. A static online font selection may render that weight as a neighboring available weight. For StudioPhone use local Inter Variable WOFF2 (v20 as requested), with its supported weight range, so declared weights render consistently offline. Reuse the verified local asset; if absent, report that blocker. No online font requirement. No IBM Plex, Carlito, Outfit or other primary UI font. Grok contains a separate IBM Plex Sans declaration on a simulated document (.letter); that is not the CRM UI and should not be transferred. Actual uploaded documents must retain their original appearance.
+
+2. MASTER COLOR TOKENS — EXACT GROK SOURCE
+Token                 HEX       Purpose
+--bg                  #F4F5F7   Application canvas; search and normal input surface
+--bg-2                #E8ECF0   Secondary background
+--surface             #FFFFFF   Panels, cards, modals, primary content
+--sunken              #F7F8FA   Hover, quiet backgrounds, message editor
+--fg                  #1A1F26   Main text and values (soft charcoal)
+--muted               #5C6770   Secondary text and metadata
+--dim                 #8B949E   Field labels, section captions, tertiary metadata
+--line                #E6E8EB   Fine dividers and standard borders
+--accent              #1C1F24   Primary action background
+--accent-2            #0E1014   Primary action hover
+--accent-soft         #F7F6F3   Selected row background
+--ok                  #0F766E   Positive/success
+--bad                 #B42318   Negative/error
+--warn                #B45309   Amber warning
+--ink                 #1C1F24   Dark control surface
+--ink-fg              #EDEEEF   Light text on dark controls
+--dialer              #5C4454   Original Grok dialer, reference only
+Additional exact colors:
+Company list names and lead revenue: #2F353C
+Avatar: #3D4F61, white initials
+Hover border (scan cards/deals): #C9CED4
+Scrollbar thumb: #C5CAD0
+Executive summary surface: #E8EEF4; accent/heading: #1A365D
+Incoming message bubble: #E9E9EB
+Outgoing message bubble: #3A5480; text #FFFFFF
+WhatsApp incoming bubble: #D8F0D8
+Dark viewer toolbar: #1C1F24; text #EDEEEF; metadata #A8ADB3
+Viewer stage: #3A4148; viewer body #2C3036
+Dark dialer keypad surface: #111418; key #1C2128; text #F3F4F6
+
+StudioPhone adaptation: keep its existing navy topbar and functional dialing colors; do not replace them with the Grok mauve dialer. Use accessible light text on navy. No arbitrary accent colors. No pure-black normal values. Keep semantic warning, error and success states distinct. Do not make every number green. Preserve genuine disabled states and visible keyboard focus.
+Contrast caveat: exact #8B949E on white is low contrast (roughly 3:1), unsuitable for essential small text under WCAG AA. Preserve this color for the requested label appearance where safe, but use #5C6770 for essential small instructions, interactive labels where needed, and critical metadata. Do not claim the exact palette passes accessibility without testing. Clearly distinguish any accessibility adaptation from the source match.
+
+3. MASTER TYPOGRAPHY — EXACT REFERENCE AND TARGET
+Font stack: "Inter", ui-sans-serif, system-ui, sans-serif.
+Base body: 13.5px / 400 / #1A1F26 / line-height 1.45.
+Normal UI numbers use Inter, normal numeric variants in Grok (not a mono family). Preserve proper numeric alignment by right-aligning numeric cells. Tabular figures may be used only where the existing functional timer or page readout needs stable widths. Do not substitute a different font for digits.
+Original smoothing: -webkit-font-smoothing: antialiased; text-size-adjust: 100%.
+
+Role                         Size      Weight  Color       Line-height / tracking
+Main lead record title       22px      650     #1A1F26     1.2 / -0.03em (.rec-title h1)
+Base record heading          22px      600     #1A1F26     1.2 / -0.03em (.rec-head h1)
+Page heading                 22px      600     #1A1F26     1.15 / -0.03em
+Brand word                   15px      600     #1A1F26     -0.02em
+Panel heading                13.5px    600     #1A1F26     inherited
+Company list name            15px      600     #2F353C     1.25
+Lead list revenue            14px      600     #2F353C     -0.01em
+Lead list owner              13px      400     #5C6770     inherited
+Lead list timestamp          12.5px    400     #5C6770     inherited
+Record owner                 13.5px    400     #5C6770     inherited
+Record metadata              13px      400     #5C6770     1.5
+Field label (.kv .k)         12px      400*    #8B949E     1.3
+Field value (.kv .v)         13.5px    500     #1A1F26*    inherited
+Contact label (.line .lab)   13px      400*    #8B949E     inherited
+Contact value (.line .val)   13.5px*   500     #1A1F26*    -0.01em
+Email field value            13.5px    500     #1A1F26*    inherited
+Section heading (.quad h3)   11px      500     #8B949E     +0.14em, uppercase
+Contact group heading        11px      600     #8B949E     +0.08em, uppercase
+Statement label              12px      400*    #8B949E     1.3
+Statement deposit/value      13.5px    500     #1A1F26*    -0.01em
+Statement ending subvalue    13.5px    400     #5C6770     inherited
+Main money label             10px      600     #8B949E     +0.08em, uppercase
+Main money figure            15px      600     #1A1F26     -0.02em
+Navigation tab               13.5px    500     #5C6770     active #1A1F26 in Grok
+Filter/dock tab              13px      500     #5C6770     active #1A1F26
+Button                       13.5px    500     #1A1F26     primary white on charcoal
+Text input                   13.5px    400*    #1A1F26*    inherited
+Compose field label          13px      400*    #8B949E     inherited
+Message body                 13.5px    400     #1A1F26*    1.4; outgoing white
+Message timestamp            11px      400*    inherited   opacity .65
+Email subject (.mail .sub)   13.5px*   600     #1A1F26*    inherited
+Email preview (.mail .pre)   13.5px*   400*    #5C6770     inherited
+File/conversation title      13.5px    600     #1A1F26*    inherited
+File/conversation subtitle   12.5px    400*    #5C6770     inherited
+File/conversation metadata   12px      400*    #8B949E     inherited
+Activity body                13.5px    400*    #1A1F26*    inherited
+Activity verb                11px      600     #8B949E     +0.06em
+Activity time                12px      400*    #8B949E     inherited
+Executive summary heading    11px      600     #1A365D     +0.08em, uppercase
+Executive summary body       14px      400*    #1A1F26     1.55
+Dialer contact name           13.5px    600     #EDEEEF     1.2 (Grok dark surface)
+Dialer number                 15px      inherited #EDEEEF   +0.02em
+Dialer status                 11px      inherited #A8ADB3   +0.08em, uppercase
+Toast                         13.5px    400*    #FFFFFF    background #1A1F26
+* = inherited/default in source rather than an explicit declaration on that selector; verify final computed styles in browser.
+
+Do not confuse the two main title rules: .rec-title h1 is 650; .rec-head h1 is 600. Do not round all weights to 600 or make values bold. A 500-weight charcoal value above/below a lighter 400-weight label is the core of the reference look.
+
+StudioPhone role extensions (proposed, not literal Grok selectors):
+Grid header: 13px / 500 / #5C6770.
+Grid value: 13.5px / 400 / #1A1F26; financial and primary values 500.
+Grid company: 13.5px / 600 / #2F353C (15px on Leads list only).
+Modal title: 16px / 600 / #1A1F26, compact; modal values use the same standard field roles.
+Menu item: 13.5px / 400 or 500 / #1A1F26.
+Use the source's exact smaller label sizes as the explicit exception to the older 13px minimum rule; do not shrink other content to fit. Allow independent text sizing and manual viewport scale; no automatic shrink that makes an ultrawide monitor hard to read.
+
+4. LINES, SPACING, SURFACES AND SHAPES
+Exact source: standard 1px #E6E8EB borders, header bottom lines, section rules, table/list row dividers and input borders. 5px Leads resize tracks with a centered 1px divider. 4px scrollbars, #C5CAD0 thumb, transparent track. 8px search/input/button corners (message textarea is 18px in source); 10px scan-card/block corners; 14px modal corners. Button height 32px; search height 32px. Modal shadow 0 16px 40px rgba(16,24,32,.16); overlay rgba(16,24,32,.46), lite viewer .52. Source easing cubic-bezier(.22,1,.36,1).
+Target: consistent 5px separation between major panels and sections, one fine line where a divider is needed; avoid double borders. Keep panel geometry aligned across all four pages. Use compact, breathable spacing inside panels (e.g. 8–12px controls; 12–16px content), not oversized padding or headings. Source padding varies by selector; these target spacing choices are recommendations, not a claim that all Grok panels use them. No excessive pills, thick borders, heavy shadows, large KPI cards, decorative gradients or glass. No decorative traffic-light dots. Use text and icon controls when the action is clear. No permanent toolbar clutter. Scrollbars hidden until hover/scroll where feasible, then thin with smooth appearance; ensure keyboard and mouse access. This hover behavior is a StudioPhone preference, not an exact Grok rule.
+
+5. ALL PAGE ORGANIZATION
+Maintain four pages: Leads, Email, Scanner, Campaign. Preserve existing routes, handlers, keyboard shortcuts, account switching and integration contracts. Keep global header compact. One design system for all panels, forms, grids, modals, menus and notices. Avoid adding duplicate page titles above titled sections. Secondary controls go into menus or modals. Persist user layout preferences in the existing isolated StudioPhone storage namespace. Panels must grow with real content, not assume short mock data. Desktop-first, including 3440x1440, with usable pan/zoom behavior on mobile. Never sacrifice readable text for a fixed-width fit.
+
+LEADS
+Preserve three resizable panels, existing lead search and navigation, Contacts/Bank/Company order, existing document popup, and communications features. Keep company names 15px/600 graphite and revenue aligned right; owner and timestamp in slate. Apply exact label/value styling to every field, including contacts, dates, bank details and notes. Contact groups expand with all available mobile, landline and email values; no truncation of the underlying data or arbitrary count limit. Keep mock data separate and removable. Preserve quick actions, inline reply, account switching, dialer and notification behavior. Avoid extra tiles and large headings. Financial tables must be clear, aligned and readable.
+
+EMAIL
+Keep Gmail-style layout (not Outlook), compact navigation and account switching. Apply the same readable typography to sender, subject, preview, timestamp, body, recipient fields and compose. Preserve drafts, attachments, minimize/restore, formatting, BCC, signatures, tracking and all existing actions. Secondary formatting and rarely used settings can collapse but must remain accessible. Clear subject weight and subtle unread states. No fake sending or opened status. Preserve integration availability indicators.
+
+SCANNER — HIGH PRIORITY
+Make a professional document review workstation: large upload area at left; centered full document preview with all four sides visible and correct 8.5 x 11 proportions for US Letter (other documents preserve their actual aspect); right-side two-column thumbnail gallery and OCR/missing-field review. Adjustable vertical divider above a full-width results grid. Avoid empty side margins, excessive document buttons and labels. Keep compact progress, real file counts and play/pause/stop controls; keep 12 regular / 2 OCR page defaults where supported by the existing scanner. Do not silently change backend defaults in a visual-only task. OCR remains manual; no automatic OCR or fake progress. Genuine thumbnails when the existing PDF renderer supports them; never label a generic icon as a real preview. Grid should support existing resizing, sorting, visibility and inline edits; keep missing-field navigation and keyboard focus. Preserve source data and actual extraction status. Amber #B45309 for genuine mismatches only; don't invent alternate names/addresses. V39 is the verified older mismatch-display reference, not permission to transplant an engine. Do NOT use V45. Do not change the scanner engine, column schema, financial formula or extraction behavior in this visual pass. Scanner column restoration and mismatch data mapping require separate verified schema/source work; report any missing column rather than guess. Preserve current field keys and exports.
+
+CAMPAIGN — HIGH PRIORITY
+Keep Email and Messages (SMS + WhatsApp) composers side by side. Use compact controls above, one shared full-width results grid below with All / Email / Messages views. Composers may collapse independently to give more space to results; drafts survive collapse. Avoid separate redundant tables, giant summary tiles or multiple toolbars. Keep compact progress/status counts and a clear primary action. Hide templates, sender pools, round-robin options, advanced filters, schedule and existing sending protections inside clean secondary menus/popups. Preserve all actual sending functions, rep filtering and sender attribution; same-lead To/BCC grouping where implemented. Never fake send, delivery, read or opened events. Match Scanner grid visual roles, not its data schema. Preserve each page's correct column mappings and export behavior.
+
+6. POPUPS, DROPDOWNS AND MOTION
+Apply same font family, field labels, weights, colors, 1px borders and neutral surfaces everywhere. Modal corners 14px, restrained reference shadow. Preserve focus trap and return focus. ESC and outside-click close where safe; no new decorative X buttons. Do not remove a functional close mechanism without an accessible equivalent; unsaved edits and running operations need protection. Smooth page transitions and resize behavior, with reduced-motion support. Avoid layout jumps. Keep tooltips concise. No hidden interactive controls that cannot be reached via keyboard.
+
+7. CLEAN IMPLEMENTATION RULES
+One source of truth for tokens, one implementation per feature. Update original components and CSS rather than adding another premium override stylesheet. Consolidate repeated selectors only when computed behavior is preserved; do not remove legitimate state/media rules. No new !important overrides, fake functions, dead donor CSS or hidden duplicate components. Keep any legitimate accessibility/hidden-state rule if required. Use semantic component roles; do not globally force every selector to the same font size/weight. Preserve existing backend, extraction and provider code. Keep mocks separate. Preserve storage isolation; never clear another build's data. Keep the original ZIP unchanged. Do not add a second parser, alternate engine or V45. No new hosting, database or deployment.
+
+8. PHASED EXECUTION AND STRICT FINAL VALIDATION
+A. Inspect current build and Grok reference. Record existing features, routes, field mappings and typography cascade. Resolve build blockers; use the existing lockfile and available dependencies. No speculative replacement.
+B. Implement unified tokens and font loading. Update all original CSS/JSX and remove redundant rules safely. Confirm actual computed font family, weight, size, line-height and color, including inherited roles.
+C. Reorganize Scanner and Campaign first, then Leads and Email. Refine all modal/menu states. Preserve real features, state, data and actions.
+D. Run strict testing at end: dependency install/build/typecheck, source and import validation, existing unit/integration tests, keyboard navigation, ESC/outside close, contrast, storage isolation, responsive sizing and real visual inspection at 1440x900, 1920x1080, 3440x1440. Inspect all four pages, each popup/dropdown, empty/loading/error/filled states, long names, multiple contacts and overflow. Check Scanner complete document fit, grid editing, resize/persistence and real mismatch display if already supported. Check Campaign shared grid filters, drafts and state after collapse. Verify sending/scanning only with safe test fixtures or authorized isolated integration tests; no real outbound communications. Do not call a CSS-only layout fixture a full visual test.
+E. Deliver a clean downloadable ZIP with working source, lockfile, existing assets, setup instructions and concise change/test report. Include exact remaining blockers and unverified items; never mark a feature as tested if it was not. Do not bundle node_modules, historical ZIPs or generated AI artifacts. No production edits.
+
+FINAL ACCEPTANCE
+The entire CRM must visually read like the Grok reference: soft charcoal values, clear lighter labels, precise Inter weights, neutral white panels and quiet gray dividers. Space and organization are more important than visual decoration. Preserve StudioPhone's functional design and navy topbar. Make one coherent design system, not a mixture of donor themes. Do not change the scanner engine.

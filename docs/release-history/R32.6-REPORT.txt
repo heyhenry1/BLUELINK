@@ -1,0 +1,16 @@
+STUDIOPHONE R32.6 — SCROLLING AND CAMPAIGN SPACING
+Base: R32.5 Email Refined. Original ZIP unchanged.
+
+CHANGES
+- All four pages use native horizontal scrolling when content exceeds the available width; vertical scrolling remains enabled on workspaces, grids and existing scroll areas. Scrollbar tracks/thumbs are transparent at rest, revealing near the scrollbar edge (4 viewport pixels) or when keyboard focus is on a designated scroll surface. Same existing proximity controller; no second scrollbar implementation.
+- Email main workspace and Campaign sections have a 920px minimum desktop workspace width, enabling pan rather than crushing controls at narrow viewport widths. Existing Leads panel widths and Scanner grid remain intact.
+- Campaign Email and Messages panels have a 4px horizontal gap, stay side by side, and use taller adaptive template editors: Email clamp(210px,26vh,360px), Messages 40px taller to compensate for the email subject field. Both editor footers align at their default heights. Existing manual vertical text area resize preserved. Results remain reachable by page scroll when needed.
+- Added keyboard focus targets to page and results scroll areas. No changes to campaign sending, extraction, backend, storage namespace or drafts.
+- Includes the preceding R32.5 inline email reply repair, compact email reader toolbar, and full source audit (R32.5-AUDIT.txt).
+
+VERIFICATION
+- 64 JS/TS/TSX source files parse; 196 relative imports resolve; 3 CSS files parse; package manifest/lock match. 51 logic assertions passed.
+- Chromium native scrollbar tests: proximity, painted native thumb, native drag, horizontal isolation, exact 4px boundary, nested/zoomed scroll areas, wheel scrolling, cleanup. Passed.
+- Actual CSS structural fixtures: Campaign 4px gap and aligned editor bottoms at 800x700, 1440x900, 1920x1080 and 3440x1440; editor heights respectively 210/250, 234/274, 281/321 and 360/400 pixels. Narrow width horizontal/vertical reach passed. Leads, Email and Scanner horizontal scroll surface fixtures passed.
+- Scanner/Campaign geometry, communication geometry, inline email reply geometry and 23 typography checks passed.
+- These are CSS/markup fixtures and source tests, NOT full mounted React visual testing. Existing npm dependency blocker (uncached yallist 3.1.1) still prevents live build and full visual inspection. 250 repeated top-level CSS selectors and 22 important declarations remain from earlier source. Do not interpret this release as a production sign-off.

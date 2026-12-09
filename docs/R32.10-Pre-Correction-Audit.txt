@@ -1,0 +1,326 @@
+STUDIOPHONE R32.10 WORKING TREE — COMPLETE REQUEST CHECKLIST
+Compared the 15-section requested prompt with the current working source at /tmp/r3210, using R32.9 Stability as the baseline.
+This is a source audit, not a claim of production readiness. No code was changed during this audit.
+S = implemented in source or specifically tested; P = partial or not fully verified; B = blocked/not completed. A source implementation does not equal live validation.
+Total 137 checks: 79 source-confirmed, 50 partial/unverified, 8 blocked.
+
+1. Global design and spacing
+============================
+001. [S] 6px default space between workspace sections and topbar
+     application.css workspace-main/page padding and gap; store.tsx default panelGap=6. Existing custom gap preferences remain.
+002. [P] Exactly 6px everywhere and all panel corners consistent
+     Main gutters changed, but internal gaps, drawer margins and individual radii remain different. Full visual check needed.
+003. [P] Vertical and horizontal scrolling on every page
+     Workspace overflow auto; results no longer forced to shrink. Scanner/Campaign fixture scroll checked; actual Leads and Email interactions not mounted.
+004. [S] Invisible scrollbars until needed
+     Existing proximity scrollbar implementation retained.
+005. [P] Every font 1px larger
+     Default fontOffset=1; migration for previous default. Some fixed pixel fonts and Tailwind text sizes bypass the variable.
+006. [S] Middle company title 2px larger
+     profile-name base changed to 23px plus 1px global offset, previously 22px plus 0.
+007. [P] Exact Grok font sizes, weights and colors
+     Existing Inter and charcoal tokens retained; exact rendered comparison not performed.
+008. [S] Offline Inter Variable
+     Existing local embedded font retained.
+009. [S] Softer divider lines
+     Default --line and dividerColor changed to #E8EBEF.
+010. [P] Royal blue instead of black primary buttons
+     Default accent #2563EB; Gmail blue retained. Other hardcoded colors and saved custom colors not exhaustively verified.
+011. [P] Remove clutter and stabilize all interactions
+     Several targeted controls simplified; full page-by-page interactive verification outstanding.
+
+2. Topbar and dialer
+====================
+012. [S] Center phone number
+     dialer-input text-align:center.
+013. [S] Call button immediately beside input
+     Device control moved out of dialer.
+014. [S] Move separate phone/device icon near bell
+     Topbar.tsx topbar-right now includes device control.
+015. [P] Remove bell button shape and enlarge bell
+     Transparent default topbar icon; hover/open background still present; exact icon-size increase not independently established.
+016. [P] Vertically align controls, no state-dependent movement
+     CSS alignment exists; live idle/calling/keypad transitions not tested.
+
+3. Leads left panel
+===================
+017. [S] Soft blue selected lead
+     Selected background #EAF2FF.
+018. [S] No selection side lines
+     Selection pseudo-element disabled and box shadow removed.
+019. [S] Lead font sizes +1px at default
+     Lead names, revenue and owner use type-adjust.
+020. [P] Clean spacing without decorations
+     Source refinement only; live review outstanding.
+
+4. Leads middle panel
+=====================
+021. [S] Company header larger
+     As above: effective +2px at new defaults.
+022. [S] Remove blue header background
+     profile-hero uses surface.
+023. [S] Flat Financials control
+     ledger-link transparent and no shadow.
+024. [P] Flat Approved/status and page switcher
+     Status trigger flattened; status badge and other navigation controls still present. Need visual verification.
+025. [P] Exact Grok typography
+     Font offset and existing weight tokens changed; visual comparison not done.
+026. [S] Counts right of Mobile/Landline/Email labels
+     ContactLane renders count in contact-count-actions.
+027. [S] Send All envelope beside count
+     Email lane action adjacent to count.
+028. [P] Landline always centered even while resizing
+     Equal 3-column grid at wide sizes; container breakpoints switch to 2 or 1 columns, so centered landline is not guaranteed at all widths.
+029. [P] Expandable contacts and long-address alignment
+     Mapped contacts and truncation exist; live resizing not tested.
+030. [S] Shorter bank header
+     ledger-head padding reduced from 14px 20px to 7px 14px.
+031. [S] Remove MTD highlight
+     Ledger MTD backgrounds made transparent.
+032. [P] Deposit/balance/date alignment
+     Existing alignment preserved; actual runtime not checked.
+033. [S] More vertical space between company fields
+     Field row padding increased to 15px.
+034. [S] Softer company dividers
+     Shared line color softened.
+035. [S] Remove bottom Follow-ups and Notes sections
+     Dedicated bottom section removed. Next follow-up company field remains intentionally; not the removed section.
+
+5. Communications panel
+=======================
+036. [P] Premium flat header and less clutter
+     Tabs/segmented CSS flattened. Full visual review not performed.
+037. [S] Contacts icon only Calls
+     Condition commTab=calls or existing contacts view to permit exit.
+038. [S] Remove All Calls/Missed Calls switcher
+     Replaced by Calls label; filter state retained internally.
+039. [P] Organize remaining page controls
+     Source changed, no live view inspection.
+040. [S] Retain SMS/WhatsApp switcher
+     Two channel options retained.
+041. [S] Unread badges move to right of name
+     thread-unread follows sender/contactName in list row markup.
+042. [P] No icons or badges on left of communication rows
+     Unread badges moved; remaining leading row icons not exhaustively verified.
+043. [P] Consistent vertical alignment
+     Styles present; no mounted React verification.
+
+6. Email page organization
+==========================
+044. [S] Remove rep/Underwriting tags from list rows
+     gm-tag rendering removed from email rows; mailbox identity remains in account selector/settings for functionality.
+045. [S] Remove star and importance icons
+     Both row button implementations removed.
+046. [P] Keep checkboxes and tracking checks
+     Checkbox remains in JSX, but compact-mode CSS hides gm-row-check. Full email view and compact behavior need review.
+047. [S] Move tracking bell 20px left
+     right:14px -> 34px.
+048. [S] Remove tracking bell circular shape
+     Transparent, no shadow, border-radius:0.
+049. [S] Search Inbox 1px shorter and vertically centered
+     46->45px; compact 42->41px; align-self:center.
+050. [S] Remove Favorites/Spam divider
+     Folder divider flag removed.
+051. [S] Remove Snoozed, Scheduled, Favorites folders
+     Visible folder definitions removed; internal folder handling retained.
+052. [S] Dedicated email settings icon
+     mailboxSettings action accessible from Email.
+053. [P] Exact Gmail appearance
+     Existing Gmail palette retained; no mounted comparison.
+
+7. Compose
+==========
+054. [S] Restore minimized compose without centered modal
+     FloatingComposerDock restore sets windowState floating instead of expanded.
+055. [P] Remember original position and dimensions
+     Dock restore returns to default floating dock; arbitrary custom geometry is not explicitly persisted.
+056. [P] Draft contents survive restore and refresh
+     Existing store persists drafts; live restoration/attachment recovery not tested.
+057. [S] Minimized compose more visible but light
+     dock-tab light #E5EDF9 and border #AFC2DE.
+058. [S] Thin wide attachments in compose and reading pane
+     file-card width up to 280px, 30px min height; gm-file horizontal 34px.
+059. [P] Attachment remove/open functionality
+     Existing handlers retained; runtime recovery not verified.
+060. [P] Every formatting control genuinely works
+     Existing execCommand handlers, selection restore and sanitized draft sync; all commands not live-tested.
+061. [S] Space between Send and T
+     7px margin-right on Send.
+062. [S] More text and highlight colors
+     24 text colors, 16 highlight choices.
+063. [P] More font sizes
+     Seven size choices; browser legacy HTML font-size mapping does not guarantee exact displayed pixel labels.
+064. [P] Formatting persists correctly
+     Sanitization allows FONT color/face/size; runtime selection and all styles not tested.
+065. [S] Dedicated Templates icon near checks
+     FileText Menu before tracking button.
+066. [S] Hide formatting toolbar until needed
+     Conditional formatBarOpen retained.
+067. [P] Exact Gmail compose colors/sizing
+     Existing Gmail palette and compact styles; actual visual comparison not done.
+068. [S] Automatic signature option
+     autoEmailSignature preference applied when opening new draft.
+069. [S] Automatic default template option
+     defaultEmailTemplateId applied on new draft.
+070. [S] Custom signatures and templates
+     Existing mailbox signatures retained; template create/edit/delete fields added.
+071. [P] Complete default compose preferences and persistence
+     Template/signature settings present; full lifecycle testing outstanding.
+
+8. MailSuite tracking
+=====================
+072. [S] Tracking available from Inbox and Sent
+     getThreadTrackingSummary uses outgoing message tracking independent of folder; list shows sent tracked messages.
+073. [S] Single gray/double green checks
+     Existing single/double check icons and seen styling retained; suspected automated opens not treated as normal green opens.
+074. [S] Do not fabricate tracking results
+     Uses existing tracking records, no new fake opens added.
+075. [P] Larger hover pop-up with count and opening times
+     260px tooltip and event list implemented; fixed positioning lacks explicit anchored coordinates; can misplace or clip.
+076. [S] White dropdown before/after interaction
+     Tracker flyout background #FFFFFF; bell default transparent.
+077. [B] Compare actual live MailSuite visuals
+     Not verified against live provider; tracking interface visual fidelity outstanding.
+
+9. Scanner main layout
+======================
+078. [S] Wider left upload panel, same width right
+     Equal 1fr outer tracks; CSS fixture verifies equality at three resolutions.
+079. [S] Taller upload box
+     Dropzone minimum 220px, compact 180px; deck taller.
+080. [S] Centered document workspace
+     Separate middle track.
+081. [S] 6px top and section gaps by default
+     Shared gutter and deck gap.
+082. [S] Remove Scanner LS1207 title
+     Header now spacer plus action icons.
+083. [P] Right panel reduced to clickable titles
+     Extracted fields collapsed, but document metadata, OCR filter, issue text, missing-field list and OCR queue remain visible.
+084. [S] Move Scan/Scan OCR to right panel
+     Both moved, use btn-sm; other scan handlers preserved.
+085. [P] Remove oversized Results highlight
+     Results status remains in scan-summary-row, with flex:1 cards and selected styling. Not removed.
+086. [S] Separate progress area and breathing room
+     scan-progress padded and separated.
+087. [S] Scan timer
+     Existing elapsed time and one-second tick preserved.
+088. [P] Show all active filenames while scanning
+     Joins active filenames into one truncated line; full string available in title, not all names readable at once.
+089. [P] Simplify previous jobs dropdown and corners
+     Narrower, shorter rows and smaller corner radius; existing search, audit, status and metadata remain.
+090. [S] Preserve existing extraction logic
+     Scanner service/API/column files byte-identical to R32.9. Extraction backend remains unavailable.
+
+10. Scanner document viewer
+===========================
+091. [P] Correct zoom
+     Existing fit/zoom geometry modified via CSS, but PDF rendering still native iframe with #view=Fit; actual PDF zoom correctness unverified.
+092. [S] Remove visible shell around actual document
+     Viewport and frame have transparent background/no outer shadow and no rounded frame.
+093. [P] Adaptive fit and four visible sides
+     ResizeObserver and aspect-ratio math present; browser PDF viewer may add chrome/scrollbars; real PDFs not tested.
+094. [S] Move toolbar to right side
+     Modal flex row with separate 72px vertical toolbar.
+095. [S] Add hold-to-scroll up/down arrows
+     Pointer capture, 30ms interval, release/cancel/blur cleanup, keyboard handlers.
+096. [P] Actual continuous scrolling with real PDF
+     Scrolls outer viewport, not necessarily nested native PDF viewer. Runtime test required.
+097. [P] Normal mouse/trackpad scrolling
+     Outer overflow auto retained; embedded PDF interaction not verified.
+098. [S] No snapshot feature
+     Not added.
+
+11. Scanner live results and audit
+==================================
+099. [S] Results open by default
+     resultsCollapsed initializes false.
+100. [P] About 15 visible rows
+     708px calculated from 15*42+78; actual row height/header/density can vary; fixtures confirm minimum height, not exact visible count.
+101. [S] Collapse and reopen results
+     Button toggles grid hidden state and results height.
+102. [S] Independent horizontal/vertical scroll surfaces
+     grid-wrap scroll retained; parent scrollable.
+103. [P] Reach content below grid
+     Fixture can scroll to results, but full actual app not tested.
+104. [S] Hidden audit pop-up
+     Audit action opens existing secondary audit modal, not permanent panel.
+105. [S] Keep original data and column mappings
+     No scanner engine or columns replacement.
+
+12. Assign leads modal
+======================
+106. [P] Remove long demo/backend warning text
+     Long warning replaced by concise Preview only notice, but modal subtitle still says Demo mode, assignments apply to local demo records only. Other demo wording remains.
+107. [P] Concise unavailable status, no fake success
+     Offline notice remains appropriate; existing explicit demo distribution button and demo options still present.
+108. [S] Remove Equal Split/Own Box separate method label
+     Plan method label removed.
+109. [P] Single unified modal
+     CSS changed to one-column layout, but separate plan preview aside/card remains and sticky positioning still defined.
+110. [S] Preserve working assignment options
+     Existing distribution services unchanged.
+111. [B] Verify live assignment
+     Backend offline; not tested.
+
+13. Campaign
+============
+112. [S] Remove bright blue/green header backgrounds
+     Neutral surface headers and compose bars.
+113. [S] Royal blue primary actions at default
+     Accent default #2563EB.
+114. [S] 6px default top and panel gaps
+     Shared gutter applied.
+115. [P] SMS and WhatsApp one template
+     Main editor updates both bodies and clears separate variant; modal edited too. Legacy saved variant state and all send paths not runtime-tested.
+116. [S] Remove button shape around Ben
+     cs-pick transparent and no shadow.
+117. [S] Remove unexplained header toggles
+     Inclusion moved to options menu with clear label; collapse control retained.
+118. [P] Remove repetitive controls and retain advanced sending
+     Options consolidated, outcome cards and other controls remain; visual assessment needed.
+119. [P] Stable result grid and switchers
+     Existing fixed table layout, widths and sort slot preserved; real switching not tested.
+120. [S] Accessible lower content in CSS fixtures
+     Results flex and minimum height, workspace overflow auto; fixtures pass.
+
+14. Code quality
+================
+121. [P] One implementation and design system
+     Original implementations edited; remaining repeated CSS selectors and important declarations exist.
+122. [P] Remove all duplicates/dead code/overrides
+     Not completed; source checker still reports remaining CSS duplication. Some unused legacy imports/state also remain.
+123. [S] No new fake scanner engine or fabricated progress
+     Existing backend guard retained; scanner services unchanged.
+124. [P] Preserve all working functionality and connections
+     17 source files changed versus R32.9; scanner service/column files identical. Complete regression test blocked.
+125. [S] Storage isolation preserved
+     Existing namespace checks pass; migration updates default visual settings.
+126. [P] Complete all phases without interruption
+     Edits staged; audit identifies remaining work.
+
+15. Final testing
+=================
+127. [S] Source parse, imports, CSS parse and lockfile root check
+     73 files /235 imports /3 CSS files pass.
+128. [S] Existing targeted logic tests
+     4 namespace,18 scanner/campaign,14 campaign activity,15 review/MIME,8 recipient/preference assertions pass in this turn.
+129. [S] Scanner/Campaign layout fixture at desktop and ultrawide
+     1440x900,1920x1080,3440x1440 pass.
+130. [S] Email reply CSS fixture at four widths
+     360,420,600,900px pass.
+131. [B] Full production React build
+     npm run build: vite not found; npm install blocked by unavailable yallist-3.1.1 package.
+132. [B] Full TypeScript validation
+     TS2688: missing vite/client type definition.
+133. [B] Actual four pages, all buttons, drawers, modals and dropdowns
+     No running React build; CSS fixtures are not proof of live app behavior.
+134. [B] Live compose restore, draft/attachment recovery, formatting, MailSuite
+     No mounted application/provider test.
+135. [B] Live scanner fit, zoom, scrolling, collapse, backend extraction
+     Actual PDF/native iframe and scanner backend unverified.
+136. [B] Live resizing, campaign state switching, settings persistence, exact Grok/Gmail visuals
+     Requires runnable React application and visual comparison.
+137. [P] Final cleaned downloadable release
+     Working tree exists; no completed new ZIP at time of audit. No new release certified.
+
+Release decision: NOT COMPLETE. Resolve dependency installation, correct remaining source-level gaps, and run a mounted application before claiming every edit was completed. No new build ZIP certified by this audit.

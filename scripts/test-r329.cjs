@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),ts=require('typescript'),fs=require('fs');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {resolveDraftRecipients}=require('../src/utils/emailUtils.ts');
+const empty={to:[],cc:[],bcc:[]};
+assert.deepEqual(resolveDraftRecipients(empty),{...empty,invalid:[]});
+assert.deepEqual(resolveDraftRecipients({...empty,to:['A@example.com'],pendingRecipients:{to:'a@example.com, B@example.com',cc:'C@example.com',bcc:'D@example.com'}}),{to:['A@example.com','B@example.com'],cc:['C@example.com'],bcc:['D@example.com'],invalid:[]});
+assert.deepEqual(resolveDraftRecipients({...empty,pendingRecipients:{to:'incomplete',bcc:'ok@example.com'}}),{...empty,bcc:['ok@example.com'],invalid:['incomplete']});
+assert.deepEqual(resolveDraftRecipients({...empty,to:['invalid'],pendingRecipients:{cc:'other'}}).invalid,['invalid','other']);
+assert.deepEqual(resolveDraftRecipients({...empty,pendingRecipients:{to:'Name <person@example.com>'}}).to,['person@example.com']);
+assert.deepEqual(resolveDraftRecipients({...empty,pendingRecipients:{to:' one@example.com ; two@example.com\nTHREE@example.com '}}).to,['one@example.com','two@example.com','THREE@example.com']);
+const {parsePreferenceFile}=require('../src/services/workspacePreferences.ts');
+assert.deepEqual(parsePreferenceFile({kind:'studiophone-preferences',version:1,settings:{textSize:'large',viewportScale:150,fontWeightOffset:50}},{}),{textSize:'large',viewportScale:150,fontWeightOffset:50});
+assert.deepEqual(parsePreferenceFile({kind:'studiophone-preferences',version:1,settings:{textSize:'bad',viewportScale:500,fontWeightOffset:-900}},{}),{});
+console.log('PASS: 8 recipient recovery, deduplication, invalid-recipient and stale-preference assertions.');

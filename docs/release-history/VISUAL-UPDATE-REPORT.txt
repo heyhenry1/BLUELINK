@@ -1,0 +1,57 @@
+STUDIOPHONE 32.2 PREMIUM WORKSPACE
+Base: StudioPhone32-Clean.zip (32.1). Original and clean backup unchanged.
+
+DESIGN AND ORGANIZATION
+- Shared workspace rhythm: 6px panel gaps, 10px corners, cool white surfaces,
+  restrained depth, compact headers, clearer typography and navy topbar.
+- Topbar: decorative dots removed; dialer aligned toward right; existing
+  drag, device, notification and user controls preserved.
+- Leads: stronger company names, clearer selected row, compact profile
+  header, naturally expanding contacts and less wasted profile space.
+- Email: slimmer full-page sidebar, offline Inter, coordinated colors and
+  reduced excessive space in compact conversation views. Existing Gmail
+  features and compose behavior preserved in source.
+- Campaign: replaced two channel tables with ONE full-width Activity grid.
+  All/Email/Messages views, SMS/WhatsApp filters, unified search, status,
+  rep/sheet scope, sorting, row selection, safe CSV export and record drawer.
+  Both channel composers remain side by side. Outcome filters are compact;
+  counts are labeled Total (not incorrectly Sent), and issue filters now
+  match their displayed grouped status counts. Advanced options remain in
+  existing menus and modals. No new sending implementation.
+- Scanner: reduced upper workspace height to leave room for extracted rows;
+  upload, preview, and rail have clear roles. Two-column document rail;
+  separate Documents/Review modes avoid stacking thumbnails and review.
+  Pointer/keyboard resize divider; double click restores default height.
+  Image thumbnails use actual images. PDF placeholders explicitly say PDF;
+  real PDF thumbnail rendering still requires a separate implementation.
+  Existing document viewer, scan workflow, columns and editing retained.
+
+SCOPE / LIMITS
+- Visual update only; no V45 or V39 engine transplant, no new scanner parser,
+  no scanner schema change or amber mismatch implementation. No backend integration.
+- R32 clean storage namespace is intentionally retained to preserve this
+  build's saved data. No old version storage or production modified.
+- Source stylesheet still has 269 repeated top-level selectors and 41
+  existing important declarations. Targeted edits reduced the prior counts
+  (281 and 43), but a full cascade consolidation is still outstanding.
+- Mock data remains separate. Live scanning, email, SMS, WhatsApp, Bluetooth
+  and actual provider dispatch remain disconnected, as in the original.
+
+VALIDATION
+PASS: 64 JS/TS/TSX source files parse; 196 relative imports resolve.
+PASS: all three CSS sources parse; manifest matches lockfile.
+PASS: 51 focused logic assertions including storage, scanner staging and
+      review, campaign recipient privacy and 14 new shared activity tests.
+PASS: Chromium native scrollbar fixture (actual CSS and scrollbar module).
+PASS: Campaign/Scanner CSS structural fixture geometry at 1440x900,
+      1920x1080, and 3440x1440, including single results grid, rail visibility,
+      two-column thumbnail layout and workspace height resizing.
+BLOCKED: npm ci --offline failed ENOTCACHED (yallist-3.1.1 missing).
+      Full TypeScript type-check, Vite build, standalone generation, real
+      React interaction/visual tests and all modal verification not completed.
+      The Chromium structural fixtures are NOT screenshots of the actual app.
+
+RUN ON A MACHINE WITH NPM ACCESS
+Node 22.12+; npm ci; npm run test:source; npm run lint; npm run build;
+npm run dev. Check all four pages, popovers, drawers and original controls
+before deploying. Optional npm run build:standalone uses the same source.

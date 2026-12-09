@@ -1,0 +1,15 @@
+STUDIOPHONE 32 CLEANUP CHECKPOINT
+
+Scope: cleanup only. No V45, V39 or other scanner imported. No scanner columns, extraction rules, design features or mock records deliberately changed. No R14 installation/backend modified. Original ZIP unchanged.
+
+Removed outer broken launcher, legacy CSS/JS, old reference archives, AI Studio artifacts, empty files and stale root development configuration. The former frontend directory is now the project root. Kept the actual React application, optional mock files, embedded fonts, integration mapping documents and both build commands using the same source.
+
+Storage: new studiophone_r32_clean: namespace for state, panels, scanner preferences and campaign data. Backup validation, backup collection and restore deletion are limited to this namespace. Old saved data is intentionally not migrated. Version: 32.1.0.
+
+CSS: combined six active stylesheets into application.css in original import order and reduced repeated rules. Fonts remain separate. Removed 121 repeated top-level selector occurrences (402 -> 281) and 3 important declarations (46 -> 43). Remaining rules and important declarations are not claimed to be clean; some can overlap legitimately, others still require a full cascade review. Original 15-selector uniqueness gate was failing; it is replaced with a measurable regression check and does not establish that the selectors are unique. Full design equivalence not established.
+
+Validation: 63 JS/TS/TSX files parsed, 194 relative imports resolved, 3 CSS files parsed, manifest matches lockfile, 37 business-logic and storage assertions passed; focused Chromium native scrollbar fixture passed. These checks are not a full application test.
+
+BLOCKERS: npm dependency installation was unavailable in this environment. Full TypeScript type check, Vite build, standalone build and all-page browser test remain unverified. No production-ready claim. Existing simulated communications and disconnected scanner/backend remain as supplied.
+
+Next: extract ZIP, use Node 22.12+ and run npm ci, npm run test:source, npm run lint, npm run build, npm run dev. Optional npm run build:standalone. Inspect all pages and popups and finish CSS consolidation with live visual regression tests before integrating with R14.

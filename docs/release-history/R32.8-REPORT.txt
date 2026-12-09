@@ -1,0 +1,34 @@
+STUDIOPHONE R32.8 — NON-SCANNER FRONTEND CORRECTIONS
+Scope: User requested completion of missed R32.7 edits, then explicitly excluded Scanner. Base: StudioPhone32.7-Personalized.zip. No scanner engine, API, column schema, scanner feature component or scanner mock source modified. Shared appearance settings still affect the application as a whole. Original ZIP and local storage namespace preserved.
+
+COMPLETED IN SOURCE
+- All 14 fresh mock leads now have four mobile numbers, two landlines and four email addresses. Existing saved leads are not silently modified.
+- Independent collapse/expand controls for Campaign composers; draft state and channel variant retained. Shared grid remains fixed-width.
+- Campaign compose AI button and popover respect global AI switch. Existing AI service remains unavailable unless connected; no automatic canned suggestion added.
+- Corrected Grok company title weight from 650 to 600; retained user-requested larger owner header. Font rendering, shared contact/value typography and color tokens refined. Native Gmail/WhatsApp/iMessage colors preserved.
+- Font weight controls +/-50; independent Leads, communications, Email, Campaign row heights; button corner radius; animation duration controls for shared transitions, modals, popovers and opening effects. Existing color pickers and 0.5px font controls preserved.
+- Independent message text size, spacing, default SMS/WhatsApp channel, optional timestamp and read receipt display.
+- Independent local alert tone and volume per channel, previews, and Do Not Disturb silencing alerts without clearing notifications. Existing local keypad DTMF preserved. Alert playback observes new notification records; no real device transport added.
+- Saved lead sort, named local workspace layouts, validated settings-only export/import, searchable advanced personalization controls, optional Alt+1–4 page navigation, and panel-width persistence when settings open on another page.
+- Improved hidden variable picker preview, insertion at caret for chat and campaign modal, shared lead variable resolution, actual selected email sender address when available, known campaign sender email in previews. Missing rep phone/approval values remain unresolved rather than fabricated. Existing rich HTML paste and local draft behavior retained.
+- Removed an unverified static email storage-quota display.
+- Removed 145 exact repeated CSS declarations and five empty duplicate rules without moving styles across cascade boundaries. Remaining CSS cascade duplicates/important declarations are not certified fully clean.
+
+TESTS PERFORMED
+PASS 71 source syntax files; 225 relative imports; 3 CSS files; package lock agreement.
+PASS 77 logic assertions (64 existing, 13 new). PASS 14/14 fresh demo lead contact coverage.
+PASS 23 computed Grok typography/scale browser checks; embedded Inter loads.
+PASS 8 additional computed personalization checks; Campaign collapse geometry and retained draft fixture.
+PASS inline reply geometry at 360, 420, 600, 900px.
+PASS Campaign geometry/spacing at 800x700, 1440x900, 1920x1080, 3440x1440.
+PASS communication style fixtures at three resolutions, native scrollbar proximity and drag, CSS color/size updates, fixed badge geometry.
+PASS Scanner feature directory and scanner API/type files match R32.7 byte-for-byte; no extraction test performed.
+BLOCKED full npm dependency installation (offline missing yallist; online attempt timed out); production build, semantic TypeScript check, mounted React page/popup/interaction sweep not completed. Browser policy also blocks navigation needed for IndexedDB persistence test. No claim of full runtime verification.
+
+REMAINING NON-SCANNER LIMITATIONS
+- Real Ben owner authorization, provider mailboxes, synced/server drafts, tracking, actual transport/round-robin/scheduling, Bluetooth and live call control require existing authorized backend integration. This is still local preview; do not treat mock local sent state as real delivery.
+- Complete draft attachment recovery/backup/orphan cleanup not finished; existing local IndexedDB implementation retained, runtime recovery blocked. No true provider undo-send.
+- Per-rep preferences, arbitrary keyboard remapping, individual ringtone selection/call-end controls, full settings-center search, fully exhaustive native visual parity, universal custom color coverage, and exhaustive control-layout stability remain incomplete. Appearance duration and button radius are shared settings; native fixed styles may retain independent values.
+- Remaining CSS repeated top-level selector occurrences: 233; important declarations: 21. Further consolidation requires mounted visual regression coverage. Do not claim one-rule cleanliness or production readiness.
+
+No original project replaced. No scanner replacement. No V45. No fake backend functions added. Run npm ci, npm run lint, npm run build and npm run dev in the actual development environment; complete live regression testing before integration.

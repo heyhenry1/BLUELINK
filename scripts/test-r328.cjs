@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),ts=require('typescript'),fs=require('fs');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {parsePreferenceFile}=require('../src/services/workspacePreferences.ts');
+const current={notifications:{soundAlerts:false,trackedOpenAlerts:true},channelSounds:{email:{enabled:true,volume:65},sms:{enabled:true,volume:65},whatsapp:{enabled:true,volume:65},call:{enabled:true,volume:65}}};
+const parse=settings=>parsePreferenceFile({kind:'studiophone-preferences',version:1,settings},current);
+assert.equal(parsePreferenceFile(null,current),null);assert.equal(parsePreferenceFile({kind:'bad',version:1,settings:{}},current),null);
+assert.deepEqual(parse({fontOffset:.5,fontWeightOffset:50,leadRowHeight:92,commRowHeight:100,emailRowHeight:60,campaignRowHeight:48,buttonRadius:5,animationSpeed:0,doNotDisturb:true}),{fontOffset:.5,fontWeightOffset:50,leadRowHeight:92,commRowHeight:100,emailRowHeight:60,campaignRowHeight:48,buttonRadius:5,animationSpeed:0,doNotDisturb:true});
+assert.deepEqual(parse({fontOffset:.3,fontWeightOffset:22,leadRowHeight:999,accentColor:'red',viewportScale:0}),{});
+assert.deepEqual(parse({topbarColor:'#AABBCC',defaultCommChannel:'whatsapp',showReadReceipts:false,showMessageTimes:false}),{topbarColor:'#AABBCC',defaultCommChannel:'whatsapp',showReadReceipts:false,showMessageTimes:false});
+assert.deepEqual(parse({customVariables:{greeting:'Hello',company:'bad',rep_phone:'fake'}}).customVariables,{greeting:'Hello'});
+assert.equal(parse({channelSounds:{sms:{enabled:false,volume:30}}}).channelSounds.sms.volume,30);assert.equal(parse({channelSounds:{sms:{enabled:false,volume:30}}}).channelSounds.email.volume,65);
+const {leadVariableValues,resolveVariables}=require('../src/services/variables.ts');const values=leadVariableValues({ownerFirstName:'Jane',ownerLastName:'Doe',company:'A & B',assignedRep:'Ben',monthlyRevenue:120000,statements:[{deposits:100000,isMtd:false},{deposits:200000,isMtd:false},{deposits:999999,isMtd:true}]},{hello:'Hi'},{email:'ben@example.com',displayName:'Ben'});
+assert.equal(values.avg_monthly_deposits,'$150,000');assert.equal(values.rep_email,'ben@example.com');assert.equal(values.estimated_offer,'');assert.equal(values.rep_phone,'');assert.equal(resolveVariables('{{hello}} {{owner_first_name}}, {{company}}',values,true).rendered,'Hi Jane, A &amp; B');
+console.log('PASS: 13 preference validation, sender variables and safe missing-value assertions');

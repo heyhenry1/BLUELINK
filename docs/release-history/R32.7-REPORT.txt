@@ -1,0 +1,20 @@
+STUDIOPHONE R32.7 — ORGANIZATION AND PERSONALIZATION
+Base: R32.6 Spaced. Existing scanner engine and backend contracts retained. No V45.
+
+Implemented:
+- Campaign: channel editors first, campaign overview below; fixed-width shared activity table and icon view switcher; persistent toolbar geometry; secondary delivery/platform filters consolidated in a menu; empty table retains columns.
+- Scanner: no thumbnail grid; document selector, document information, extracted field review and OCR queue. Smaller Scan OCR control with floating amber count. Exposed existing core hidden fields on fresh defaults; stored column choices preserved. Amber company/business-address text for reported extraction mismatch issues only; no invented alternate values.
+- Leads: 460px outer panel defaults, 4px workspace spacing; centered landline group, 8px contact action gap, revised owner typography. Existing saved panel widths preserved.
+- Topbar: center-left navigation and center-right dialer, bell moved farther from account, removed hardcoded visible Daniel Carter identity. Notification popover wider, shorter previews and collapsible reply with softer input. Square communication badges, floating independent tracking bell.
+- Settings: native draggable color pickers plus validated HEX inputs for topbar, accent, background, panels and dividers; defaults/reset; saved font offset in 0.5px increments; 75–150% interface scale; panel gap and corner settings; local DTMF toggle and preview using existing sound volume. Existing settings preserved. Native Gmail, iOS and WhatsApp channel palettes remain intentionally separate.
+- Variables: one searchable hidden picker with custom variable CRUD, campaign previews and local email/chat token replacement; missing local values prevent submission. Custom variables persisted in the existing isolated namespace.
+- Email: sanitized rich HTML paste including literal markup; compact account switch; closing compact compose saves rather than deletes; atomic attachment addition; new local attachment byte storage in IndexedDB, honest download failure when bytes unavailable. Existing local draft autosaving retained.
+
+Verified: 68 JS/TS/TSX sources parse; 212 relative imports resolve; 3 CSS files parse; lockfile consistency; 51 existing business assertions and 13 new DTMF/variable assertions; embedded Inter and 23 computed typography checks; 4-resolution Campaign spacing and horizontal scroll tests; Scanner/Campaign fixture layout at 3 resolutions; reply geometry at 4 widths; native scrollbar behavior; CSS color/font updates and badge geometry.
+
+BLOCKERS AND LIMITATIONS:
+- npm ci --offline failed on missing yallist-3.1.1 cache. Full React production build, TypeScript validation and end-to-end live UI testing NOT completed. Browser tests used structural fixtures, not a mounted app. Exact Grok/Gmail visual fidelity is not independently verified.
+- Browser navigation blocked IndexedDB recovery test; attachment byte saving implementation is not fully runtime verified. Existing JSON backup does not include new IndexedDB attachment blobs; do not rely on it as a complete attachment backup. Interrupted uploads require reattachment. Orphaned blob cleanup is outstanding.
+- Existing source still contains 238 repeated top-level CSS selectors and 21 !important declarations. Remaining cleanup requires cascade regression testing.
+- All-rep mailbox authority, actual sending/sync, true call controls and network DTMF, server-side drafts, provider receipts and campaign delivery require the real R14 backend. No permissions were invented or escalated. Existing preview/local simulation remains local. Additional planned per-channel sound settings, custom weight/animation/row-size settings, rep-specific preferences, settings-only import/export, and richer variable mapping/preview remain incomplete. Scanner alternates are not provided by the current data schema; warning display does not implement the full V39 two-source comparison. Existing scanner column order is not fully replaced.
+- No production changes. Preserve existing R32.6 as rollback.
